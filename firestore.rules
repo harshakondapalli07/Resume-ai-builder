@@ -90,16 +90,27 @@ service cloud.firestore {
           'isActive', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'ownerId', 'fileName', 'fileMeta', 'resumeText',
+          'id', 'ownerId', 'userId', 'fileName', 'fileMeta', 'resumeText',
+          'pdfUrl', 'publicId', 'fileSize', 'mimeType', 'resourceType',
+          'deliveryType', 'storageProvider', 'uploadedAt',
           'isActive', 'createdAt', 'updatedAt'
         ])
         && data.id == resumeId
         && isValidId(data.id)
         && data.ownerId == userId
         && data.ownerId == request.auth.uid
+        && (!('userId' in data) || (data.userId == userId && data.userId == request.auth.uid))
         && isValidString(data.fileName, 1, 255)
         && isValidString(data.fileMeta, 0, 255)
         && isValidString(data.resumeText, 0, 30000)
+        && (!('pdfUrl' in data) || (data.pdfUrl is string && data.pdfUrl.size() <= 1000 && (data.pdfUrl == '' || data.pdfUrl.matches('^https://res\\.cloudinary\\.com/.*'))))
+        && (!('publicId' in data) || (data.publicId is string && data.publicId.size() <= 300 && (data.publicId == '' || (data.publicId.matches('^resumes/' + userId + '/[a-zA-Z0-9_./\\-]+$') && !data.publicId.matches('.*\\.\\..*')))))
+        && (!('fileSize' in data) || (data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 10485760))
+        && (!('mimeType' in data) || (data.mimeType is string && data.mimeType.size() <= 100))
+        && (!('resourceType' in data) || data.resourceType in ['raw', 'image'])
+        && (!('deliveryType' in data) || data.deliveryType in ['authenticated', 'private', 'upload'])
+        && (!('storageProvider' in data) || data.storageProvider in ['cloudinary', 'local'])
+        && (!('uploadedAt' in data) || data.uploadedAt is timestamp)
         && data.isActive is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -354,7 +365,9 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'fileName', 'fileMeta', 'resumeText', 'isActive', 'updatedAt'
+            'fileName', 'fileMeta', 'resumeText', 'pdfUrl', 'publicId',
+            'fileSize', 'mimeType', 'resourceType', 'deliveryType',
+            'storageProvider', 'uploadedAt', 'isActive', 'updatedAt'
           ]);
         allow delete: if isValidId(userId) && isValidId(resumeId) && isOwnerDoc(userId);
       }

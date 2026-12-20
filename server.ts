@@ -4,6 +4,8 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import mammoth from "mammoth";
+import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
 import { GoogleGenAI } from "@google/genai";
 import { initializeApp, getApps, getApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -135,6 +137,353 @@ const isSafeUrl = (value: string): boolean => {
     return false;
   }
 };
+
+// ---- Cloudinary Server-Side Configuration & Guards ----
+const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const getCloudinaryClient = () => {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+  if (!cloudName || !apiKey || !apiSecret) {
+    return null;
+  }
+  cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
+    secure: true,
+  });
+  return cloudinary;
+};
+
+const isRealPdfBuffer = (buf: Buffer): boolean => {
+  return buf.length >= 5 && buf.subarray(0, 5).toString("ascii") === "%PDF-";
+};
+
+const sanitizeFileName = (raw: string): string => {
+  const base = path.basename(raw || "resume.pdf")
+    .replace(/[\r\n"\\/:*?<>|]/g, "_")
+    .trim()
+    .slice(0, 120);
+  if (!base) return "resume.pdf";
+  return base.toLowerCase().endsWith(".pdf") ? base : `${base}.pdf`;
+};
+
+const sanitizeFileStem = (raw: string): string => {
+  const safe = sanitizeFileName(raw).replace(/\.pdf$/i, "");
+  const cleaned = safe
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+  return cleaned || "resume";
+};
+
+const assertOwnedPublicId = (rawPublicId: unknown, uid: string): string | null => {
+  if (typeof rawPublicId !== "string") return null;
+  const trimmed = rawPublicId.trim();
+  if (!trimmed || trimmed.length > 300) return null;
+  if (trimmed.includes("..") || trimmed.includes("\\")) return null;
+  if (!/^[a-zA-Z0-9_./-]+$/.test(trimmed)) return null;
+  const expectedPrefix = `resumes/${uid}/`;
+  if (!trimmed.startsWith(expectedPrefix)) return null;
+  return trimmed;
+};
+
+const isAllowedCloudinaryUrl = (urlStr: string): boolean => {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== "https:") return false;
+    return parsed.hostname === "res.cloudinary.com" || parsed.hostname === "api.cloudinary.com";
+  } catch {
+    return false;
+  }
+};
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PDF_BYTES, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const lower = (file.originalname || "").toLowerCase();
+    const isPdf = file.mimetype === "application/pdf" || lower.endsWith(".pdf");
+    if (!isPdf) {
+      return cb(new Error("Only PDF files are allowed."));
+    }
+    return cb(null, true);
+  },
+});
+
+const handlePdfUploadMiddleware: express.RequestHandler = (req, res, next) => {
+  pdfUpload.single("file")(req, res, (err: unknown) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ error: "PDF file exceeds the 10 MB maximum size limit." });
+      }
+      return res.status(400).json({ error: "Invalid file upload request. Please upload one PDF." });
+    }
+    const msg = err instanceof Error ? err.message : "Only PDF files are allowed.";
+    return res.status(400).json({ error: msg });
+  });
+};
+
+// Check whether Cloudinary storage is configured on the server (never exposes secrets)
+app.get("/api/resumes/status", requireAuth, (_req, res) => {
+  return res.json({ configured: Boolean(getCloudinaryClient()) });
+});
+
+// Upload a PDF resume securely to Cloudinary under resumes/{uid}/
+app.post(
+  "/api/resumes/upload",
+  requireAuth,
+  handlePdfUploadMiddleware,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.uid;
+      if (!uid) {
+        return res.status(401).json({ error: "Please sign in with Google to upload resumes." });
+      }
+      const cld = getCloudinaryClient();
+      if (!cld) {
+        return res.status(503).json({
+          error:
+            "Cloudinary storage is not configured on the server. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in Settings > Secrets.",
+        });
+      }
+      const file = req.file;
+      if (!file || !file.buffer || file.buffer.length === 0) {
+        return res.status(400).json({ error: "No PDF file selected." });
+      }
+      if (file.buffer.length > MAX_PDF_BYTES) {
+        return res.status(413).json({ error: "PDF file exceeds the 10 MB maximum size limit." });
+      }
+      if (!isRealPdfBuffer(file.buffer)) {
+        return res.status(400).json({
+          error: "The selected file is not a valid PDF document.",
+        });
+      }
+
+      const safeFileName = sanitizeFileName(file.originalname);
+      const stem = sanitizeFileStem(safeFileName);
+      const targetFolder = `resumes/${uid}`;
+      const uniquePublicId = `${stem}-${Date.now()}.pdf`;
+
+      const uploadResult = await new Promise<{
+        secure_url: string;
+        public_id: string;
+        bytes: number;
+        format?: string;
+        resource_type?: string;
+        type?: string;
+      }>((resolve, reject) => {
+        const stream = cld.uploader.upload_stream(
+          {
+            folder: targetFolder,
+            public_id: uniquePublicId,
+            resource_type: "raw",
+            type: "authenticated",
+            overwrite: false,
+            use_filename: false,
+            unique_filename: false,
+          },
+          (error, result) => {
+            if (error || !result?.secure_url || !result?.public_id) {
+              return reject(error ?? new Error("Cloudinary did not return an upload result."));
+            }
+            return resolve({
+              secure_url: result.secure_url,
+              public_id: result.public_id,
+              bytes: result.bytes,
+              format: result.format,
+              resource_type: result.resource_type,
+              type: result.type,
+            });
+          }
+        );
+        stream.end(file.buffer);
+      });
+
+      // Optionally extract readable text for AI analysis (non-blocking if extraction fails or PDF > 5 MB)
+      let extractedText = "";
+      let extractionNote = "";
+      if (file.buffer.length <= 5 * 1024 * 1024) {
+        const ai = getAiClient();
+        if (ai) {
+          try {
+            const interaction = await ai.interactions.create({
+              model: MODEL_NAME,
+              system_instruction:
+                "Extract the literal readable text of this resume PDF faithfully. " +
+                "Preserve section headers, bullet lines, skills, dates, and project names. " +
+                "Do NOT summarize, improve, or invent any content.",
+              input: [
+                {
+                  type: "document",
+                  mime_type: "application/pdf",
+                  data: file.buffer.toString("base64"),
+                },
+                {
+                  type: "text",
+                  text: "Extract all readable text from this resume document verbatim.",
+                },
+              ],
+              generation_config: { thinking_level: "low" },
+              store: false,
+            });
+            extractedText = interaction.output_text?.trim().slice(0, 25000) || "";
+            if (!extractedText) {
+              extractionNote =
+                "PDF stored securely, but no selectable text was found. Paste your text in the Paste tab for AI analysis.";
+            }
+          } catch (extractErr) {
+            console.warn("Optional PDF text extraction failed:", extractErr);
+            extractionNote =
+              "PDF stored securely. Text extraction was skipped—paste resume text if you want to run AI analysis.";
+          }
+        }
+      } else {
+        extractionNote =
+          "PDF stored securely (over 5 MB). Paste your resume text in the Paste tab to run AI analysis.";
+      }
+
+      return res.json({
+        pdfUrl: uploadResult.secure_url,
+        publicId: uploadResult.public_id,
+        format: "pdf",
+        fileName: safeFileName,
+        fileSize: uploadResult.bytes || file.buffer.length,
+        mimeType: "application/pdf",
+        resourceType: "raw",
+        deliveryType: "authenticated",
+        extractedText,
+        extractionNote,
+      });
+    } catch (err) {
+      console.error("Cloudinary upload error:", err);
+      return res.status(502).json({
+        error: "Unable to upload PDF to Cloudinary right now. Please try again.",
+      });
+    }
+  }
+);
+
+// Authenticated private PDF preview & download proxy (never exposes unsigned URLs or secrets)
+app.post("/api/resumes/file", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const uid = req.uid;
+    if (!uid) {
+      return res.status(401).json({ error: "Please sign in with Google." });
+    }
+    const cld = getCloudinaryClient();
+    if (!cld) {
+      return res.status(503).json({
+        error: "Cloudinary storage is not configured on the server.",
+      });
+    }
+
+    const { publicId, fileName, resourceType, deliveryType, disposition } = req.body ?? {};
+    const ownedPublicId = assertOwnedPublicId(publicId, uid);
+    if (!ownedPublicId) {
+      return res.status(403).json({ error: "Access denied to this resume file." });
+    }
+
+    const safeResourceType = resourceType === "image" ? "image" : "raw";
+    const safeDeliveryType =
+      deliveryType === "private" || deliveryType === "upload" ? deliveryType : "authenticated";
+    const safeFileName = sanitizeFileName(typeof fileName === "string" ? fileName : "resume.pdf");
+    const safeDisposition = disposition === "attachment" ? "attachment" : "inline";
+
+    const signedUrl =
+      safeDeliveryType === "upload"
+        ? cld.url(ownedPublicId, {
+            resource_type: safeResourceType,
+            type: "upload",
+            secure: true,
+            sign_url: true,
+          })
+        : cld.utils.private_download_url(ownedPublicId, "", {
+            resource_type: safeResourceType,
+            type: safeDeliveryType,
+            expires_at: Math.floor(Date.now() / 1000) + 120,
+          });
+
+    if (!isAllowedCloudinaryUrl(signedUrl)) {
+      return res.status(502).json({ error: "Invalid storage URL generated." });
+    }
+
+    const upstream = await fetch(signedUrl);
+    if (!upstream.ok) {
+      console.error("Cloudinary file fetch failed:", upstream.status, upstream.statusText);
+      return res.status(upstream.status === 404 ? 404 : 502).json({
+        error:
+          upstream.status === 404
+            ? "This PDF could not be found in storage. Try re-uploading it."
+            : "Unable to retrieve PDF from storage right now.",
+      });
+    }
+
+    const pdfArrayBuffer = await upstream.arrayBuffer();
+    const pdfBuffer = Buffer.from(pdfArrayBuffer);
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Length", String(pdfBuffer.length));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Disposition",
+      `${safeDisposition}; filename="${safeFileName.replace(/"/g, "")}"`
+    );
+    return res.send(pdfBuffer);
+  } catch (err) {
+    console.error("Cloudinary file retrieval error:", err);
+    return res.status(502).json({ error: "Unable to load PDF preview right now." });
+  }
+});
+
+// Delete a user-owned PDF asset from Cloudinary
+app.post("/api/resumes/delete", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const uid = req.uid;
+    if (!uid) {
+      return res.status(401).json({ error: "Please sign in with Google." });
+    }
+    const cld = getCloudinaryClient();
+    if (!cld) {
+      return res.status(503).json({
+        error: "Cloudinary storage is not configured on the server.",
+      });
+    }
+
+    const { publicId, resourceType, deliveryType } = req.body ?? {};
+    const ownedPublicId = assertOwnedPublicId(publicId, uid);
+    if (!ownedPublicId) {
+      return res.status(403).json({ error: "Access denied to delete this resume file." });
+    }
+
+    const safeResourceType = resourceType === "image" ? "image" : "raw";
+    const safeDeliveryType =
+      deliveryType === "private" || deliveryType === "upload" ? deliveryType : "authenticated";
+
+    const result = await cld.uploader.destroy(ownedPublicId, {
+      resource_type: safeResourceType,
+      type: safeDeliveryType,
+      invalidate: true,
+    });
+
+    if (result?.result !== "ok" && result?.result !== "not found") {
+      return res.status(502).json({
+        error: "Cloudinary could not confirm deletion of the PDF file.",
+      });
+    }
+
+    return res.json({ deleted: true, result: result.result });
+  } catch (err) {
+    console.error("Cloudinary delete error:", err);
+    return res.status(502).json({ error: "Unable to delete PDF from storage right now." });
+  }
+});
 
 // Parse PDF, DOCX, or TXT resume uploads (base64 encoded JSON)
 app.post("/api/parse-resume", requireAuth, async (req, res) => {

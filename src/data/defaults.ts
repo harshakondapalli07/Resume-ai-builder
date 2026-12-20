@@ -398,6 +398,8 @@ export const INITIAL_STATE: AppState = {
   resumeFileName: null,
   resumeFileMeta: '',
   resumeText: DEFAULT_RESUME_TEXT,
+  savedResumes: [],
+  activeResumeId: null,
   jobDescription: SAMPLE_JDS['Data Analyst'],
   analysis: DEFAULT_ANALYSIS,
   roadmapRationale: DEFAULT_ROADMAP_RATIONALE,

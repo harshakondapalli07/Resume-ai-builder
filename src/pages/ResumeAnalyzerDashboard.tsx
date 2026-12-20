@@ -1,10 +1,27 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react';
 import { ChatMarkdown } from '../components/ChatMarkdown';
+import { PdfPreviewModal } from '../components/PdfPreviewModal';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useApp } from '../context/AppContext';
-import { DEFAULT_RESUME_TEXT, SAMPLE_JDS, TARGET_ROLES } from '../data/defaults';
+import { SAMPLE_JDS, TARGET_ROLES } from '../data/defaults';
 import { authedFetch } from '../lib/api';
 import { checkAuthenticity } from '../lib/authenticity';
+import {
+  MAX_PDF_BYTES,
+  checkCloudinaryStatus,
+  downloadResumePdf,
+  formatFileSize,
+  isPdfFile,
+  uploadResumePdf,
+} from '../lib/cloudinary';
 import {
   ACTION_ROUTE_ICONS,
   COPILOT_MODES,
@@ -16,7 +33,7 @@ import {
   type CopilotRecommendedAction,
   type CopilotResponse,
 } from '../lib/copilot';
-import type { AnalysisResult, SkillItem, TargetRole } from '../types';
+import type { AnalysisResult, SkillItem, TargetRole, UploadedResumeRecord } from '../types';
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -40,6 +57,9 @@ export function ResumeAnalyzerDashboard() {
     effectiveBreakdown,
     setTargetRole,
     setResumeFile,
+    saveUploadedResumeRecord,
+    selectSavedResume,
+    deleteSavedResume,
     deleteResume,
     setResumeText,
     setJobDescription,
@@ -51,7 +71,18 @@ export function ResumeAnalyzerDashboard() {
 
   const [inputMode, setInputMode] = useState<'upload' | 'paste'>('upload');
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [selectedFileInfo, setSelectedFileInfo] = useState<{ name: string; size: number } | null>(
+    null
+  );
+  const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
+  const [previewResume, setPreviewResume] = useState<UploadedResumeRecord | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [cloudinaryReady, setCloudinaryReady] = useState<boolean | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState(
     `Ready to benchmark against ${state.targetRole}`
@@ -107,52 +138,179 @@ export function ResumeAnalyzerDashboard() {
   }, [state.targetRole]);
 
   useEffect(() => {
+    let active = true;
+    checkCloudinaryStatus().then((ready) => {
+      if (active) setCloudinaryReady(ready);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (drawerOpen && drawerMsgsRef.current) {
       drawerMsgsRef.current.scrollTop = drawerMsgsRef.current.scrollHeight;
     }
   }, [drawerOpen, state.chatMessages.length, copilotSending]);
 
+  const processResumeFile = async (file: File, replaceId: string | null = null) => {
+    setUploadError(null);
+    setUploadSuccess(null);
+    setSelectedFileInfo({ name: file.name, size: file.size });
+
+    const lower = file.name.toLowerCase();
+    const isPdf = isPdfFile(file);
+    const isDocx = lower.endsWith('.docx');
+    const isTxt = lower.endsWith('.txt');
+
+    if (!isPdf && !isDocx && !isTxt) {
+      setUploadError('Invalid file type. Please upload a PDF (up to 10 MB), DOCX, or TXT file.');
+      return;
+    }
+
+    if (isPdf && file.size > MAX_PDF_BYTES) {
+      setUploadError('File exceeds the 10 MB maximum size limit.');
+      return;
+    }
+    if (!isPdf && file.size > 5 * 1024 * 1024) {
+      setUploadError('DOCX and TXT files must be 5 MB or smaller.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadProgress(0);
+    try {
+      if (isPdf) {
+        const uploaded = await uploadResumePdf(file, (pct) => setUploadProgress(pct));
+        const metaParts = [formatFileSize(uploaded.fileSize), 'Stored in Cloudinary'];
+        if (uploaded.extractedText) {
+          metaParts.push(`${uploaded.extractedText.length.toLocaleString()} chars extracted`);
+        }
+        await saveUploadedResumeRecord(
+          {
+            fileName: uploaded.fileName,
+            fileMeta: metaParts.join(' • '),
+            resumeText: uploaded.extractedText,
+            pdfUrl: uploaded.pdfUrl,
+            publicId: uploaded.publicId,
+            fileSize: uploaded.fileSize,
+            mimeType: uploaded.mimeType,
+            resourceType: uploaded.resourceType,
+            deliveryType: uploaded.deliveryType,
+          },
+          replaceId
+        );
+        setUploadSuccess(
+          uploaded.extractionNote
+            ? `Uploaded "${uploaded.fileName}" (${formatFileSize(uploaded.fileSize)}). ${uploaded.extractionNote}`
+            : `Uploaded "${uploaded.fileName}" (${formatFileSize(uploaded.fileSize)}) securely to Cloudinary.`
+        );
+        setCloudinaryReady(true);
+
+        if (uploaded.extractedText) {
+          const sampleSet = new Set(Object.values(SAMPLE_JDS).map((j) => j.trim()));
+          const currentJd = state.jobDescription.trim();
+          if (!currentJd || sampleSet.has(currentJd)) {
+            setAnalysisStatus('Resume extracted — generating a tailored target JD...');
+            await handleGenerateJdFromResume(uploaded.extractedText);
+          } else {
+            setAnalysisStatus(`Resume saved and ready to analyze for ${state.targetRole}`);
+          }
+        }
+      } else {
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const base64Data = await fileToBase64(file);
+        setUploadProgress(65);
+        const parsed = await authedFetch<{ text: string; parser: string }>('/api/parse-resume', {
+          fileName: file.name,
+          mimeType: file.type,
+          base64Data,
+        });
+        setResumeFile(
+          file.name,
+          `${sizeKb} KB • Extracted ${parsed.text.length.toLocaleString()} chars`,
+          parsed.text
+        );
+        setUploadProgress(100);
+        setUploadSuccess(
+          `Extracted "${file.name}" (${sizeKb} KB). For cloud PDF storage, preview, and download, upload a PDF file.`
+        );
+        const sampleSet = new Set(Object.values(SAMPLE_JDS).map((j) => j.trim()));
+        const currentJd = state.jobDescription.trim();
+        if (!currentJd || sampleSet.has(currentJd)) {
+          setAnalysisStatus('Resume extracted — generating a tailored target JD...');
+          await handleGenerateJdFromResume(parsed.text);
+        } else {
+          setAnalysisStatus(`Resume extracted and ready to analyze for ${state.targetRole}`);
+        }
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Unable to upload resume. Please try again.'
+      );
+    } finally {
+      setUploading(false);
+      setReplaceTargetId(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await processResumeFile(file, replaceTargetId);
+  };
+
+  const handleDrop = async (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (uploading) return;
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    await processResumeFile(file, replaceTargetId);
+  };
+
+  const handleTriggerReplace = (resumeId?: string) => {
+    setReplaceTargetId(resumeId ?? state.activeResumeId ?? null);
+    fileInputRef.current?.click();
+  };
+
+  const handleDownloadSaved = async (resume: UploadedResumeRecord) => {
+    setDownloadingId(resume.id);
     setUploadError(null);
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Resume file must be 5 MB or smaller.');
-      return;
-    }
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.pdf') && !lower.endsWith('.docx') && !lower.endsWith('.txt')) {
-      setUploadError('Unsupported file format. Please upload PDF, DOCX, or TXT.');
-      return;
-    }
-    const sizeKb = Math.max(1, Math.round(file.size / 1024));
-    setUploading(true);
     try {
-      const base64Data = await fileToBase64(file);
-      const parsed = await authedFetch<{ text: string; parser: string }>('/api/parse-resume', {
-        fileName: file.name,
-        mimeType: file.type,
-        base64Data,
-      });
-      setResumeFile(
-        file.name,
-        `${sizeKb} KB • Extracted ${parsed.text.length.toLocaleString()} chars`,
-        parsed.text
-      );
-      const sampleSet = new Set(Object.values(SAMPLE_JDS).map((j) => j.trim()));
-      const currentJd = state.jobDescription.trim();
-      if (!currentJd || sampleSet.has(currentJd)) {
-        setAnalysisStatus('Resume extracted — generating a tailored target JD...');
-        await handleGenerateJdFromResume(parsed.text);
-      } else {
-        setAnalysisStatus(`Resume extracted and ready to analyze for ${state.targetRole}`);
-      }
+      await downloadResumePdf(resume);
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Unable to extract text from resume.');
+      setUploadError(err instanceof Error ? err.message : 'Unable to download PDF.');
     } finally {
-      setUploading(false);
+      setDownloadingId(null);
     }
   };
+
+  const handleDeleteSaved = async (resumeId: string) => {
+    setDeletingId(resumeId);
+    setUploadError(null);
+    setUploadSuccess(null);
+    try {
+      if (resumeId === state.activeResumeId && !state.savedResumes.some((r) => r.id === resumeId)) {
+        await deleteResume();
+      } else {
+        await deleteSavedResume(resumeId);
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to delete resume.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const activeSavedResume =
+    state.savedResumes.find((r) => r.id === state.activeResumeId) ??
+    state.savedResumes.find((r) => r.isActive) ??
+    state.savedResumes[0] ??
+    null;
 
   const handleGenerateJdFromResume = async (resumeOverride?: string) => {
     const sourceResume = (resumeOverride ?? state.resumeText).trim();
@@ -186,17 +344,6 @@ export function ResumeAnalyzerDashboard() {
     } finally {
       setGeneratingJd(false);
     }
-  };
-
-  const handleLoadSample = () => {
-    setUploadError(null);
-    setResumeFile(
-      'Alex_Rivera_Data_Analyst_Sample.pdf',
-      '384 KB • Loaded sample resume (14 skills parsed)',
-      DEFAULT_RESUME_TEXT
-    );
-    setAnalysisError(null);
-    setAnalysisStatus(`Sample resume loaded for ${state.targetRole}`);
   };
 
   const handleAnalyze = async () => {
@@ -397,16 +544,6 @@ export function ResumeAnalyzerDashboard() {
           <article className="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
             <div className="flex items-center justify-between gap-md flex-wrap">
               <h2 className="font-headline text-headline-md text-on-surface">1. Your Resume</h2>
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="inline-flex items-center gap-xs px-md py-xs rounded-md bg-primary-soft text-on-primary-soft hover:bg-surface-subtle transition-colors text-label-md cursor-pointer whitespace-nowrap"
-              >
-                <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-                  bolt
-                </span>
-                <span>Load Sample Resume</span>
-              </button>
             </div>
 
             {/* Tabs: Upload vs Paste */}
@@ -445,69 +582,237 @@ export function ResumeAnalyzerDashboard() {
 
             {inputMode === 'upload' ? (
               <div className="flex flex-col gap-md flex-1">
-                <label className="border-2 border-dashed border-outline-strong rounded-lg p-xl bg-surface flex flex-col items-center justify-center text-center gap-sm cursor-pointer hover:border-primary transition-colors">
+                {cloudinaryReady === false && (
+                  <div className="p-sm rounded-md bg-warning-soft border border-warning/30 text-on-warning-soft text-body-sm">
+                    Cloudinary PDF storage is not configured yet. Add{' '}
+                    <strong>CLOUDINARY_CLOUD_NAME</strong>, <strong>CLOUDINARY_API_KEY</strong>, and{' '}
+                    <strong>CLOUDINARY_API_SECRET</strong> in Settings &gt; Secrets to enable cloud PDF storage.
+                  </div>
+                )}
+
+                <label
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (!uploading) setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => void handleDrop(e)}
+                  className={`border-2 border-dashed rounded-lg p-xl flex flex-col items-center justify-center text-center gap-sm cursor-pointer transition-colors ${
+                    isDragging
+                      ? 'border-primary bg-primary-soft/40'
+                      : 'border-outline-strong bg-surface hover:border-primary'
+                  }`}
+                >
                   <span className="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center">
                     <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
                       upload_file
                     </span>
                   </span>
                   <p className="font-body text-label-lg text-on-surface">
-                    {uploading ? 'Extracting text from resume...' : 'Drag & drop your resume here'}
+                    {uploading
+                      ? `Uploading ${selectedFileInfo?.name ?? 'resume'}...`
+                      : 'Drag & drop your resume PDF here'}
                   </p>
                   <p className="font-body text-body-sm text-on-surface-secondary">
-                    Supports PDF, DOCX, and TXT (max 5MB)
+                    PDF stored securely in Cloudinary (max 10 MB) • DOCX &amp; TXT text extraction supported (max 5 MB)
                   </p>
+                  {selectedFileInfo && uploading && (
+                    <p className="font-body text-label-sm text-primary">
+                      {selectedFileInfo.name} ({formatFileSize(selectedFileInfo.size)}) • {uploadProgress}%
+                    </p>
+                  )}
                   <span className="mt-xs px-lg py-xs rounded-md bg-surface-card border border-outline text-label-md text-on-surface">
-                    {uploading ? 'Parsing...' : 'Browse Files'}
+                    {uploading ? `Uploading ${uploadProgress}%` : 'Browse Files'}
                   </span>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf,.docx,.txt"
+                    accept="application/pdf,.pdf,.docx,.txt"
                     disabled={uploading}
                     onChange={(e) => void handleFileChange(e)}
                     className="sr-only"
                   />
                 </label>
 
+                {uploading && (
+                  <div className="flex flex-col gap-xs" aria-live="polite">
+                    <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all duration-200"
+                        style={{ width: `${Math.max(4, uploadProgress)}%` }}
+                      />
+                    </div>
+                    <span className="text-label-sm text-on-surface-secondary">
+                      {uploadProgress < 95
+                        ? `Uploading PDF securely (${uploadProgress}%)...`
+                        : 'Finalizing cloud storage & text extraction...'}
+                    </span>
+                  </div>
+                )}
+
+                {uploadSuccess && (
+                  <div className="p-sm rounded-md bg-success-soft text-on-success-soft text-body-sm flex items-start gap-xs">
+                    <span className="material-symbols-outlined text-[16px] mt-0.5 shrink-0" aria-hidden="true">
+                      check_circle
+                    </span>
+                    <span>{uploadSuccess}</span>
+                  </div>
+                )}
+
                 {uploadError && (
-                  <div className="p-sm rounded-md bg-error-soft text-on-error-soft text-body-sm">
-                    {uploadError}
+                  <div className="p-sm rounded-md bg-error-soft text-on-error-soft text-body-sm flex items-start gap-xs">
+                    <span className="material-symbols-outlined text-[16px] mt-0.5 shrink-0" aria-hidden="true">
+                      error
+                    </span>
+                    <span>{uploadError}</span>
                   </div>
                 )}
 
                 {state.resumeFileName && (
-                  <div className="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md">
-                    <div className="flex items-center gap-md min-w-0">
-                      <span className="w-9 h-9 rounded-md bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
-                          description
+                  <div className="p-md rounded-md bg-surface border border-outline flex flex-col gap-sm">
+                    <div className="flex items-center justify-between gap-md flex-wrap">
+                      <div className="flex items-center gap-md min-w-0">
+                        <span className="w-9 h-9 rounded-md bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
+                            {activeSavedResume?.publicId ? 'picture_as_pdf' : 'description'}
+                          </span>
                         </span>
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-body text-label-lg text-on-surface truncate">
-                          {state.resumeFileName}
-                        </p>
-                        <p className="font-body text-body-sm text-on-surface-secondary truncate">
-                          {state.resumeFileMeta}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="font-body text-label-lg text-on-surface truncate">
+                            {state.resumeFileName}
+                          </p>
+                          <p className="font-body text-body-sm text-on-surface-secondary truncate">
+                            {state.resumeFileMeta}
+                            {activeSavedResume?.uploadedAtLabel
+                              ? ` • ${activeSavedResume.uploadedAtLabel}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-xs flex-wrap shrink-0">
+                        {activeSavedResume?.publicId && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewResume(activeSavedResume)}
+                              className="inline-flex items-center gap-1 px-sm py-xs rounded text-label-md text-primary hover:bg-primary-soft cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                visibility
+                              </span>
+                              <span>Preview</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={downloadingId === activeSavedResume.id}
+                              onClick={() => void handleDownloadSaved(activeSavedResume)}
+                              className="inline-flex items-center gap-1 px-sm py-xs rounded text-label-md text-on-surface-secondary hover:bg-surface-subtle cursor-pointer disabled:opacity-60"
+                            >
+                              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                download
+                              </span>
+                              <span>{downloadingId === activeSavedResume.id ? '...' : 'Download'}</span>
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          disabled={uploading}
+                          onClick={() => handleTriggerReplace(activeSavedResume?.id)}
+                          className="px-sm py-xs rounded text-label-md text-primary hover:bg-primary-soft cursor-pointer disabled:opacity-60"
+                        >
+                          Replace
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === (activeSavedResume?.id ?? 'active')}
+                          onClick={() =>
+                            void (activeSavedResume
+                              ? handleDeleteSaved(activeSavedResume.id)
+                              : deleteResume())
+                          }
+                          className="px-sm py-xs rounded text-label-md text-on-error-soft hover:bg-error-soft cursor-pointer disabled:opacity-60"
+                        >
+                          {deletingId === activeSavedResume?.id ? 'Removing...' : 'Remove'}
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-xs shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="px-sm py-xs rounded text-label-md text-primary hover:bg-primary-soft cursor-pointer"
-                      >
-                        Replace
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void deleteResume()}
-                        className="px-sm py-xs rounded text-label-md text-on-error-soft hover:bg-error-soft cursor-pointer"
-                      >
-                        Remove
-                      </button>
+                  </div>
+                )}
+
+                {state.savedResumes.length > 1 && (
+                  <div className="pt-xs border-t border-outline flex flex-col gap-xs">
+                    <span className="text-label-sm text-on-surface-secondary uppercase tracking-wide">
+                      Previously Uploaded Resumes ({state.savedResumes.length})
+                    </span>
+                    <div className="flex flex-col gap-xs max-h-40 overflow-y-auto pr-1">
+                      {state.savedResumes.map((rec) => {
+                        const isSelected = rec.id === activeSavedResume?.id;
+                        return (
+                          <div
+                            key={rec.id}
+                            className={`px-sm py-xs rounded-md border flex items-center justify-between gap-sm text-body-sm ${
+                              isSelected
+                                ? 'bg-primary-soft/50 border-primary/40'
+                                : 'bg-surface border-outline'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => void selectSavedResume(rec.id)}
+                              className="min-w-0 flex-1 text-left flex items-center gap-xs cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">
+                                {rec.publicId ? 'picture_as_pdf' : 'description'}
+                              </span>
+                              <span className="truncate font-medium text-on-surface">
+                                {rec.fileName}
+                              </span>
+                              <span className="text-label-sm text-on-surface-muted shrink-0">
+                                {rec.fileSize ? formatFileSize(rec.fileSize) : ''}
+                              </span>
+                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {rec.publicId && (
+                                <>
+                                  <button
+                                    type="button"
+                                    aria-label={`Preview ${rec.fileName}`}
+                                    onClick={() => setPreviewResume(rec)}
+                                    className="p-1 rounded hover:bg-surface-subtle text-primary cursor-pointer"
+                                  >
+                                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                      visibility
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={`Download ${rec.fileName}`}
+                                    disabled={downloadingId === rec.id}
+                                    onClick={() => void handleDownloadSaved(rec)}
+                                    className="p-1 rounded hover:bg-surface-subtle text-on-surface-secondary cursor-pointer disabled:opacity-50"
+                                  >
+                                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                      download
+                                    </span>
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                aria-label={`Delete ${rec.fileName}`}
+                                disabled={deletingId === rec.id}
+                                onClick={() => void handleDeleteSaved(rec.id)}
+                                className="p-1 rounded hover:bg-error-soft text-on-error-soft cursor-pointer disabled:opacity-50"
+                              >
+                                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                  delete
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -1467,6 +1772,11 @@ export function ResumeAnalyzerDashboard() {
           </aside>
         </div>
       )}
+
+      <PdfPreviewModal
+        resume={previewResume}
+        onClose={() => setPreviewResume(null)}
+      />
     </WorkspaceShell>
   );
 }

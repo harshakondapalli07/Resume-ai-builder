@@ -235,6 +235,22 @@ export interface UserPreferences {
   weeklyReminders: boolean;
 }
 
+export interface UploadedResumeRecord {
+  id: string;
+  fileName: string;
+  fileMeta: string;
+  resumeText: string;
+  pdfUrl?: string;
+  publicId?: string;
+  fileSize?: number;
+  mimeType?: string;
+  resourceType?: 'raw' | 'image';
+  deliveryType?: 'authenticated' | 'private' | 'upload';
+  storageProvider?: 'cloudinary' | 'local';
+  uploadedAtLabel?: string;
+  isActive: boolean;
+}
+
 export interface AppState {
   userName: string;
   userEmail: string;
@@ -245,6 +261,8 @@ export interface AppState {
   resumeFileName: string | null;
   resumeFileMeta: string;
   resumeText: string;
+  savedResumes: UploadedResumeRecord[];
+  activeResumeId: string | null;
   jobDescription: string;
   analysis: AnalysisResult;
   roadmapRationale: string;

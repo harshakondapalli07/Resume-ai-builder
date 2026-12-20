@@ -45,6 +45,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
+import { deleteResumePdfAsset } from '../lib/cloudinary';
 import {
   computeEffectiveBreakdown,
   computeReadiness,
@@ -66,6 +67,7 @@ import type {
   RoadmapCourse,
   TargetRole,
   TimelineEntry,
+  UploadedResumeRecord,
   UserPreferences,
   VerifiedSkill,
 } from '../types';
@@ -186,6 +188,22 @@ interface AppContextValue {
   setTargetRole: (role: TargetRole) => void;
   setExperienceLevel: (level: string) => void;
   setResumeFile: (fileName: string | null, fileMeta: string, text?: string) => void;
+  saveUploadedResumeRecord: (
+    record: {
+      fileName: string;
+      fileMeta: string;
+      resumeText: string;
+      pdfUrl: string;
+      publicId: string;
+      fileSize: number;
+      mimeType: string;
+      resourceType: 'raw' | 'image';
+      deliveryType: 'authenticated' | 'private' | 'upload';
+    },
+    replaceResumeId?: string | null
+  ) => Promise<UploadedResumeRecord>;
+  selectSavedResume: (resumeId: string) => Promise<void>;
+  deleteSavedResume: (resumeId: string) => Promise<void>;
   deleteResume: () => Promise<void>;
   setResumeText: (text: string) => void;
   setJobDescription: (jd: string) => void;
@@ -386,12 +404,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchSub('timeline', 30),
       ]);
 
-      // 1. Resume
+      // 1. Resumes (supports multiple Cloudinary PDF records + legacy primary doc)
       const resumeDocs = resumesSnap.docs.sort((a, b) => toMs(b.data().updatedAt) - toMs(a.data().updatedAt));
-      const latestResume = resumeDocs[0]?.data();
-      const resumeFileName = latestResume ? (latestResume.fileName as string) : null;
-      const resumeFileMeta = latestResume ? (latestResume.fileMeta as string) : '';
-      const resumeText = latestResume ? (latestResume.resumeText as string) : INITIAL_STATE.resumeText;
+      const savedResumes: UploadedResumeRecord[] = resumeDocs.map((d) => {
+        const r = d.data();
+        const uploadedTs = (r.uploadedAt || r.createdAt || r.updatedAt) as Timestamp | undefined;
+        return {
+          id: (r.id as string) || d.id,
+          fileName: (r.fileName as string) || 'Resume.pdf',
+          fileMeta: (r.fileMeta as string) || '',
+          resumeText: (r.resumeText as string) || '',
+          pdfUrl: typeof r.pdfUrl === 'string' && r.pdfUrl ? r.pdfUrl : undefined,
+          publicId: typeof r.publicId === 'string' && r.publicId ? r.publicId : undefined,
+          fileSize: typeof r.fileSize === 'number' ? r.fileSize : undefined,
+          mimeType: typeof r.mimeType === 'string' ? r.mimeType : undefined,
+          resourceType: r.resourceType === 'image' ? 'image' : r.resourceType === 'raw' ? 'raw' : undefined,
+          deliveryType:
+            r.deliveryType === 'private' || r.deliveryType === 'upload' || r.deliveryType === 'authenticated'
+              ? r.deliveryType
+              : undefined,
+          storageProvider: r.storageProvider === 'cloudinary' ? 'cloudinary' : r.storageProvider === 'local' ? 'local' : undefined,
+          uploadedAtLabel: uploadedTs ? formatShortDate(uploadedTs) : undefined,
+          isActive: Boolean(r.isActive),
+        };
+      });
+      const activeResumeRecord = savedResumes.find((r) => r.isActive) ?? savedResumes[0] ?? null;
+      const resumeFileName = activeResumeRecord ? activeResumeRecord.fileName : null;
+      const resumeFileMeta = activeResumeRecord ? activeResumeRecord.fileMeta : '';
+      const resumeText =
+        activeResumeRecord && activeResumeRecord.resumeText
+          ? activeResumeRecord.resumeText
+          : INITIAL_STATE.resumeText;
 
       // 2. Analysis
       const analysisDoc = analysesSnap.docs.find((d) => d.id === 'current')?.data() ?? analysesSnap.docs[0]?.data();
@@ -569,6 +612,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         resumeFileName,
         resumeFileMeta,
         resumeText,
+        savedResumes,
+        activeResumeId: activeResumeRecord?.id ?? null,
         jobDescription,
         analysis,
         roadmapRationale,
@@ -862,7 +907,246 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const saveUploadedResumeRecord = async (
+    record: {
+      fileName: string;
+      fileMeta: string;
+      resumeText: string;
+      pdfUrl: string;
+      publicId: string;
+      fileSize: number;
+      mimeType: string;
+      resourceType: 'raw' | 'image';
+      deliveryType: 'authenticated' | 'private' | 'upload';
+    },
+    replaceResumeId?: string | null
+  ): Promise<UploadedResumeRecord> => {
+    const previousList = stateRef.current.savedResumes;
+    const replacedTarget = replaceResumeId
+      ? previousList.find((r) => r.id === replaceResumeId)
+      : undefined;
+    const targetId = sanitizeId(
+      replaceResumeId || `pdf-${Date.now()}`,
+      'pdf'
+    );
+    const nextText = record.resumeText || (replacedTarget?.resumeText ?? stateRef.current.resumeText);
+    const uploadedAtLabel = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const newItem: UploadedResumeRecord = {
+      id: targetId,
+      fileName: truncate(record.fileName, 255),
+      fileMeta: truncate(record.fileMeta, 255),
+      resumeText: truncate(nextText, 30000),
+      pdfUrl: truncate(record.pdfUrl, 1000),
+      publicId: truncate(record.publicId, 300),
+      fileSize: Math.max(0, Math.min(10 * 1024 * 1024, Math.round(record.fileSize))),
+      mimeType: truncate(record.mimeType || 'application/pdf', 100),
+      resourceType: record.resourceType,
+      deliveryType: record.deliveryType,
+      storageProvider: 'cloudinary',
+      uploadedAtLabel,
+      isActive: true,
+    };
+
+    if (user) {
+      const ref = doc(db, 'users', user.uid, 'resumes', targetId);
+      try {
+        const existingSnap = await getDoc(ref);
+        if (!existingSnap.exists()) {
+          await setDoc(ref, {
+            id: targetId,
+            ownerId: user.uid,
+            userId: user.uid,
+            fileName: newItem.fileName,
+            fileMeta: newItem.fileMeta,
+            resumeText: newItem.resumeText,
+            pdfUrl: newItem.pdfUrl,
+            publicId: newItem.publicId,
+            fileSize: newItem.fileSize,
+            mimeType: newItem.mimeType,
+            resourceType: newItem.resourceType,
+            deliveryType: newItem.deliveryType,
+            storageProvider: 'cloudinary',
+            uploadedAt: serverTimestamp(),
+            isActive: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await updateDoc(ref, {
+            fileName: newItem.fileName,
+            fileMeta: newItem.fileMeta,
+            resumeText: newItem.resumeText,
+            pdfUrl: newItem.pdfUrl,
+            publicId: newItem.publicId,
+            fileSize: newItem.fileSize,
+            mimeType: newItem.mimeType,
+            resourceType: newItem.resourceType,
+            deliveryType: newItem.deliveryType,
+            storageProvider: 'cloudinary',
+            uploadedAt: serverTimestamp(),
+            isActive: true,
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        // Deactivate any previously active resume records
+        const toDeactivate = previousList.filter((r) => r.id !== targetId && r.isActive);
+        await Promise.all(
+          toDeactivate.map(async (r) => {
+            try {
+              const otherRef = doc(db, 'users', user.uid, 'resumes', sanitizeId(r.id, 'res'));
+              const otherSnap = await getDoc(otherRef);
+              if (otherSnap.exists()) {
+                await updateDoc(otherRef, { isActive: false, updatedAt: serverTimestamp() });
+              }
+            } catch {
+              // Ignore non-fatal deactivation error
+            }
+          })
+        );
+
+        await appendTimelineDoc(
+          replaceResumeId ? 'Replaced Resume PDF' : 'Uploaded Resume PDF',
+          `${newItem.fileName} stored securely in Cloudinary.`
+        );
+      } catch (err) {
+        // Attempt rollback of the newly uploaded Cloudinary asset if Firestore persistence failed
+        try {
+          await deleteResumePdfAsset(newItem);
+        } catch {
+          // Best-effort cleanup
+        }
+        handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/resumes/${targetId}`);
+        throw err instanceof Error ? err : new Error('Unable to save resume metadata in Firestore.');
+      }
+
+      // If replacing an existing Cloudinary PDF, delete the old asset strictly after Firestore update succeeds
+      if (
+        replacedTarget?.publicId &&
+        replacedTarget.publicId !== newItem.publicId
+      ) {
+        try {
+          await deleteResumePdfAsset(replacedTarget);
+        } catch (cleanupErr) {
+          console.warn('Could not delete previous Cloudinary PDF asset:', cleanupErr);
+        }
+      }
+    }
+
+    setState((prev) => {
+      const updatedOthers = prev.savedResumes
+        .filter((r) => r.id !== targetId)
+        .map((r) => ({ ...r, isActive: false }));
+      return {
+        ...prev,
+        resumeFileName: newItem.fileName,
+        resumeFileMeta: newItem.fileMeta,
+        resumeText: newItem.resumeText || prev.resumeText,
+        savedResumes: [newItem, ...updatedOthers],
+        activeResumeId: targetId,
+      };
+    });
+
+    return newItem;
+  };
+
+  const selectSavedResume = async (resumeId: string) => {
+    const target = stateRef.current.savedResumes.find((r) => r.id === resumeId);
+    if (!target) return;
+    setState((prev) => ({
+      ...prev,
+      resumeFileName: target.fileName,
+      resumeFileMeta: target.fileMeta,
+      resumeText: target.resumeText || prev.resumeText,
+      activeResumeId: target.id,
+      savedResumes: prev.savedResumes.map((r) => ({
+        ...r,
+        isActive: r.id === target.id,
+      })),
+    }));
+    if (!user) return;
+    await Promise.all(
+      stateRef.current.savedResumes.map(async (r) => {
+        try {
+          const ref = doc(db, 'users', user.uid, 'resumes', sanitizeId(r.id, 'res'));
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            await updateDoc(ref, {
+              isActive: r.id === target.id,
+              updatedAt: serverTimestamp(),
+            });
+          }
+        } catch {
+          // Ignore non-fatal selection sync error
+        }
+      })
+    );
+  };
+
+  const deleteSavedResume = async (resumeId: string) => {
+    const target = stateRef.current.savedResumes.find((r) => r.id === resumeId);
+    if (target?.publicId) {
+      await deleteResumePdfAsset(target);
+    }
+
+    if (user) {
+      const safeId = sanitizeId(resumeId, 'res');
+      const ref = doc(db, 'users', user.uid, 'resumes', safeId);
+      try {
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          await deleteDoc(ref);
+        }
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `users/${user.uid}/resumes/${safeId}`);
+        throw err instanceof Error ? err : new Error('Unable to delete resume record.');
+      }
+    }
+
+    const remaining = stateRef.current.savedResumes.filter((r) => r.id !== resumeId);
+    const nextActive =
+      stateRef.current.activeResumeId === resumeId
+        ? remaining[0] ?? null
+        : remaining.find((r) => r.id === stateRef.current.activeResumeId) ?? remaining[0] ?? null;
+
+    if (user && nextActive && !nextActive.isActive) {
+      try {
+        const nextRef = doc(db, 'users', user.uid, 'resumes', sanitizeId(nextActive.id, 'res'));
+        const nextSnap = await getDoc(nextRef);
+        if (nextSnap.exists()) {
+          await updateDoc(nextRef, { isActive: true, updatedAt: serverTimestamp() });
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    setState((prev) => ({
+      ...prev,
+      resumeFileName: nextActive ? nextActive.fileName : null,
+      resumeFileMeta: nextActive ? nextActive.fileMeta : '',
+      resumeText: nextActive ? nextActive.resumeText : '',
+      activeResumeId: nextActive ? nextActive.id : null,
+      savedResumes: remaining.map((r) => ({
+        ...r,
+        isActive: nextActive ? r.id === nextActive.id : false,
+      })),
+    }));
+
+    if (user) {
+      await appendTimelineDoc(
+        'Removed Resume Record',
+        target ? `Deleted ${target.fileName}.` : 'Removed uploaded resume.'
+      );
+    }
+  };
+
   const deleteResume = async () => {
+    const activeId = stateRef.current.activeResumeId;
+    if (activeId) {
+      await deleteSavedResume(activeId);
+      return;
+    }
     setState((prev) => ({
       ...prev,
       resumeFileName: null,
@@ -1433,6 +1717,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       'readinessHistory',
       'timeline',
     ];
+    const cloudResumes = stateRef.current.savedResumes.filter((r) => Boolean(r.publicId));
+    await Promise.allSettled(cloudResumes.map((r) => deleteResumePdfAsset(r)));
     for (const sub of subs) {
       const q = query(collection(db, 'users', uid, sub), where('ownerId', '==', uid), limit(100));
       const snap = await getDocs(q);
@@ -1485,6 +1771,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setTargetRole,
         setExperienceLevel,
         setResumeFile,
+        saveUploadedResumeRecord,
+        selectSavedResume,
+        deleteSavedResume,
         deleteResume,
         setResumeText,
         setJobDescription,

@@ -2,6 +2,12 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useApp } from '../context/AppContext';
 import { authedFetch } from '../lib/api';
+import {
+  MAX_PDF_BYTES,
+  formatFileSize,
+  isPdfFile,
+  uploadResumePdf,
+} from '../lib/cloudinary';
 import type { TargetRole } from '../types';
 
 const CAREER_GOALS: TargetRole[] = [
@@ -42,6 +48,7 @@ export function LoginOnboarding({ initialTab = 'login' }: LoginOnboardingProps) 
     setTargetRole,
     setExperienceLevel,
     setResumeFile,
+    saveUploadedResumeRecord,
     setJobDescription,
   } = useApp();
   const [activeTab, setActiveTab] = useState<'login' | 'onboarding'>(
@@ -49,6 +56,8 @@ export function LoginOnboarding({ initialTab = 'login' }: LoginOnboardingProps) 
   );
   const [step, setStep] = useState(1);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
 
@@ -64,29 +73,65 @@ export function LoginOnboarding({ initialTab = 'login' }: LoginOnboardingProps) 
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadError(null);
+    setUploadSuccess(null);
 
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('File exceeds the 5 MB limit. Please upload a smaller PDF, DOCX, or TXT file.');
-      return;
-    }
-
-    const sizeKb = Math.max(1, Math.round(file.size / 1024));
     const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.pdf') && !lower.endsWith('.docx') && !lower.endsWith('.txt')) {
+    const isPdf = isPdfFile(file);
+    if (!isPdf && !lower.endsWith('.docx') && !lower.endsWith('.txt')) {
       setUploadError('Only PDF, DOCX, and TXT files are supported.');
       return;
     }
 
+    if (isPdf && file.size > MAX_PDF_BYTES) {
+      setUploadError('PDF file exceeds the 10 MB limit. Please upload a smaller PDF.');
+      return;
+    }
+    if (!isPdf && file.size > 5 * 1024 * 1024) {
+      setUploadError('DOCX/TXT file exceeds the 5 MB limit. Please upload a smaller file.');
+      return;
+    }
+
     setUploading(true);
+    setUploadProgress(0);
     try {
-      const base64Data = await fileToBase64(file);
-      const parsed = await authedFetch<{ text: string; parser: string }>(
-        '/api/parse-resume',
-        { fileName: file.name, mimeType: file.type, base64Data }
-      );
-      setResumeFile(file.name, `${sizeKb} KB • Extracted ${parsed.text.length.toLocaleString()} chars`, parsed.text);
+      if (isPdf) {
+        const uploaded = await uploadResumePdf(file, (pct) => setUploadProgress(pct));
+        const metaParts = [formatFileSize(uploaded.fileSize), 'Stored in Cloudinary'];
+        if (uploaded.extractedText) {
+          metaParts.push(`${uploaded.extractedText.length.toLocaleString()} chars extracted`);
+        }
+        await saveUploadedResumeRecord({
+          fileName: uploaded.fileName,
+          fileMeta: metaParts.join(' • '),
+          resumeText: uploaded.extractedText,
+          pdfUrl: uploaded.pdfUrl,
+          publicId: uploaded.publicId,
+          fileSize: uploaded.fileSize,
+          mimeType: uploaded.mimeType,
+          resourceType: uploaded.resourceType,
+          deliveryType: uploaded.deliveryType,
+        });
+        setUploadSuccess(
+          `Uploaded "${uploaded.fileName}" (${formatFileSize(uploaded.fileSize)}) securely.`
+        );
+      } else {
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const base64Data = await fileToBase64(file);
+        setUploadProgress(65);
+        const parsed = await authedFetch<{ text: string; parser: string }>(
+          '/api/parse-resume',
+          { fileName: file.name, mimeType: file.type, base64Data }
+        );
+        setResumeFile(
+          file.name,
+          `${sizeKb} KB • Extracted ${parsed.text.length.toLocaleString()} chars`,
+          parsed.text
+        );
+        setUploadProgress(100);
+        setUploadSuccess(`Extracted "${file.name}" (${sizeKb} KB).`);
+      }
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Unable to extract text from resume.');
+      setUploadError(err instanceof Error ? err.message : 'Unable to upload resume.');
     } finally {
       setUploading(false);
     }
@@ -317,20 +362,33 @@ export function LoginOnboarding({ initialTab = 'login' }: LoginOnboardingProps) 
                 <label className="border-2 border-dashed border-outline-strong rounded-lg p-xl text-center bg-surface hover:border-primary transition-colors cursor-pointer block">
                   <p className="text-label-lg text-on-surface">
                     {uploading
-                      ? 'Extracting resume text...'
-                      : state.resumeFileName ?? 'Click to upload your resume'}
+                      ? `Uploading resume (${uploadProgress}%)...`
+                      : state.resumeFileName ?? 'Click to upload your resume PDF'}
                   </p>
                   <p className="text-body-sm text-on-surface-secondary mt-xs">
-                    {state.resumeFileMeta || 'PDF, DOCX, or TXT supported (max 5 MB)'}
+                    {state.resumeFileMeta || 'PDF up to 10 MB (secure Cloudinary storage) • DOCX/TXT up to 5 MB'}
                   </p>
                   <input
                     type="file"
-                    accept=".pdf,.docx,.txt"
+                    accept="application/pdf,.pdf,.docx,.txt"
                     disabled={uploading}
                     onChange={(e) => void handleFileUpload(e)}
                     className="sr-only"
                   />
                 </label>
+                {uploading && (
+                  <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-200"
+                      style={{ width: `${Math.max(4, uploadProgress)}%` }}
+                    />
+                  </div>
+                )}
+                {uploadSuccess && (
+                  <p className="text-body-sm text-on-success-soft bg-success-soft p-sm rounded-md">
+                    {uploadSuccess}
+                  </p>
+                )}
                 {uploadError && (
                   <p className="text-body-sm text-error bg-error-soft p-sm rounded-md">
                     {uploadError}
