@@ -36,18 +36,24 @@ async function requireIdToken(): Promise<string> {
   return user.getIdToken();
 }
 
-export async function checkCloudinaryStatus(): Promise<boolean> {
+export type CloudinaryStatus = 'ready' | 'unconfigured' | 'unreachable' | 'auth_error';
+
+export async function checkCloudinaryStatus(): Promise<CloudinaryStatus> {
   try {
     const token = await requireIdToken();
     const res = await fetch('/api/resumes/status', {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!res.ok) return false;
-    const data = await res.json().catch(() => ({}));
-    return Boolean(data?.configured);
-  } catch {
-    return false;
+    if (res.status === 401 || res.status === 403) return 'auth_error';
+    if (res.status === 404 || res.status >= 500) return 'unreachable';
+    if (!res.ok) return 'unreachable';
+    const data = await res.json().catch(() => null);
+    if (!data || typeof data !== 'object' || !('configured' in data)) return 'unreachable';
+    return data.configured ? 'ready' : 'unconfigured';
+  } catch (err) {
+    if (err instanceof Error && /sign in/i.test(err.message)) return 'auth_error';
+    return 'unreachable';
   }
 }
 
@@ -93,6 +99,12 @@ export async function uploadResumePdf(
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress?.(100);
         resolve(data as unknown as CloudinaryUploadResponse);
+      } else if (xhr.status === 404 && typeof data.error !== 'string') {
+        reject(
+          new Error(
+            'The PDF upload server endpoint (/api/resumes/upload) was not found on this deployment. Open the app preview with the backend running or redeploy your server/API routes.'
+          )
+        );
       } else {
         const msg =
           typeof data.error === 'string'

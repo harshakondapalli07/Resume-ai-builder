@@ -1517,6 +1517,11 @@ app.post("/api/copilot", requireAuth, async (req, res) => {
   }
 });
 
+// Ensure unknown /api/* paths return JSON 404 instead of SPA index.html
+app.all("/api/*", (_req, res) => {
+  return res.status(404).json({ error: "API endpoint not found." });
+});
+
 async function startServer() {
   const isProd = process.env.NODE_ENV === "production";
   const distPath = path.resolve(__dirname, "dist");

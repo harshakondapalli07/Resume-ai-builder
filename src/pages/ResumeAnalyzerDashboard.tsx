@@ -21,6 +21,7 @@ import {
   formatFileSize,
   isPdfFile,
   uploadResumePdf,
+  type CloudinaryStatus,
 } from '../lib/cloudinary';
 import {
   ACTION_ROUTE_ICONS,
@@ -82,7 +83,7 @@ export function ResumeAnalyzerDashboard() {
   const [previewResume, setPreviewResume] = useState<UploadedResumeRecord | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [cloudinaryReady, setCloudinaryReady] = useState<boolean | null>(null);
+  const [cloudinaryStatus, setCloudinaryStatus] = useState<CloudinaryStatus | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState(
     `Ready to benchmark against ${state.targetRole}`
@@ -139,8 +140,8 @@ export function ResumeAnalyzerDashboard() {
 
   useEffect(() => {
     let active = true;
-    checkCloudinaryStatus().then((ready) => {
-      if (active) setCloudinaryReady(ready);
+    checkCloudinaryStatus().then((status) => {
+      if (active) setCloudinaryStatus(status);
     });
     return () => {
       active = false;
@@ -205,7 +206,7 @@ export function ResumeAnalyzerDashboard() {
             ? `Uploaded "${uploaded.fileName}" (${formatFileSize(uploaded.fileSize)}). ${uploaded.extractionNote}`
             : `Uploaded "${uploaded.fileName}" (${formatFileSize(uploaded.fileSize)}) securely to Cloudinary.`
         );
-        setCloudinaryReady(true);
+        setCloudinaryStatus('ready');
 
         if (uploaded.extractedText) {
           const sampleSet = new Set(Object.values(SAMPLE_JDS).map((j) => j.trim()));
@@ -582,11 +583,22 @@ export function ResumeAnalyzerDashboard() {
 
             {inputMode === 'upload' ? (
               <div className="flex flex-col gap-md flex-1">
-                {cloudinaryReady === false && (
+                {cloudinaryStatus === 'unconfigured' && (
                   <div className="p-sm rounded-md bg-warning-soft border border-warning/30 text-on-warning-soft text-body-sm">
                     Cloudinary PDF storage is not configured yet. Add{' '}
                     <strong>CLOUDINARY_CLOUD_NAME</strong>, <strong>CLOUDINARY_API_KEY</strong>, and{' '}
                     <strong>CLOUDINARY_API_SECRET</strong> in Settings &gt; Secrets to enable cloud PDF storage.
+                  </div>
+                )}
+                {cloudinaryStatus === 'unreachable' && (
+                  <div className="p-sm rounded-md bg-warning-soft border border-warning/30 text-on-warning-soft text-body-sm">
+                    The backend PDF upload API (<code>/api/resumes/status</code>) is unreachable on this URL.
+                    Make sure your server is running and redeployed with the latest backend routes (static-only hosts like plain Vercel dist deploys do not run Express routes).
+                  </div>
+                )}
+                {cloudinaryStatus === 'auth_error' && (
+                  <div className="p-sm rounded-md bg-warning-soft border border-warning/30 text-on-warning-soft text-body-sm">
+                    Your sign-in session could not be verified for PDF storage. Please sign out and sign in with Google again.
                   </div>
                 )}
 
