@@ -1,0 +1,710 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analyzer Dashboard — SkillBridge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d37d9df6bca914d6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F8FC',
+        'on-surface': '#171923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171923',
+        'surface-subtle': '#F1F3F9',
+        'on-surface-subtle': '#475467',
+        'on-surface-secondary': '#667085',
+        'on-surface-muted': '#98A2B3',
+        'outline': '#E6E8EF',
+        'outline-strong': '#D0D5DD',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-soft': '#EEF2FF',
+        'on-primary-soft': '#3730A3',
+        'secondary': '#3B82F6',
+        'on-secondary': '#001A42',
+        'secondary-soft': '#EFF6FF',
+        'on-secondary-soft': '#1D4ED8',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-soft': '#ECFDF5',
+        'on-success-soft': '#047857',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-soft': '#FFFBEB',
+        'on-warning-soft': '#B45309',
+        'error': '#EF4444',
+        'on-error': '#3C0909',
+        'error-soft': '#FEF2F2',
+        'on-error-soft': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Persistent Sidebar (Desktop) & Drawer (Mobile) -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-surface-card border-r border-outline min-h-screen sticky top-0 z-30">
+    <div class="h-16 px-xl flex items-center gap-sm border-b border-outline">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-sm">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#EEF2FF"></rect>
+          <path d="M7 21C9.5 14 13 11 16 11C19 11 22.5 14 25 21" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="7" cy="21" r="2.5" fill="#4F46E5"></circle>
+          <circle cx="25" cy="21" r="2.5" fill="#10B981"></circle>
+          <path d="M16 5L17.2 8.2L20.4 9.4L17.2 10.6L16 13.8L14.8 10.6L11.6 9.4L14.8 8.2L16 5Z" fill="#4F46E5"></path>
+        </svg>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SkillBridge AI</span>
+      </a>
+    </div>
+
+    <nav aria-label="Workspace navigation" class="flex-1 p-md flex flex-col gap-xs">
+      <a href="ResumeAnalyzerDashboard.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Overview</span>
+      </a>
+      <a href="ResumeAnalyzerDashboard.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-primary-soft text-on-primary-soft">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">document_scanner</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Resume Analyzer</span>
+      </a>
+      <a href="#skill-matrix" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">grid_view</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Skill Gap Matrix</span>
+      </a>
+      <a href="../learning-roadmap/LearningRoadmap.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">route</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Learning Roadmap</span>
+      </a>
+      <a href="../project-builder/MiniProjectBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">build_circle</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Project Builder</span>
+      </a>
+      <a href="../ai-copilot/AICareerCopilot.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">AI Copilot</span>
+      </a>
+      <a href="../resume-builder/AIResumeBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">edit_document</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Resume Builder</span>
+      </a>
+      <div class="my-sm border-t border-outline"></div>
+      <a href="../profile-progress/UserProfileProgress.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">person</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">My Profile</span>
+      </a>
+      <a href="../profile-progress/UserProfileProgress.html#settings" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Settings</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-outline">
+      <div class="p-md rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface">Simulated AI Mode</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Interactive demo data active. No hiring guarantees.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-16 bg-surface-card border-b border-outline px-lg lg:px-2xl flex items-center justify-between gap-lg sticky top-0 z-20">
+      <div class="flex items-center gap-md">
+        <button id="mobileSidebarBtn" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-outline text-on-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Good morning, Alex!</p>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <label class="hidden sm:flex items-center gap-sm">
+          <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface-secondary">Target Role:</span>
+          <select id="topRoleSelect" class="rounded-md border border-outline bg-surface-card text-on-surface text-label-lg py-xs pl-md pr-2xl focus:border-primary focus:ring-2 focus:ring-primary-soft">
+            <option value="Data Analyst" selected>Data Analyst</option>
+            <option value="Python Developer">Python Developer</option>
+            <option value="Frontend Developer">Frontend Developer</option>
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="AI/ML Engineer">AI/ML Engineer</option>
+          </select>
+        </label>
+
+        <button id="notifBtn" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md border border-outline bg-surface-card text-on-surface-secondary hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+        </button>
+
+        <a href="../profile-progress/UserProfileProgress.html" class="flex items-center gap-sm rounded-full p-xs pr-md border border-outline hover:bg-surface-subtle transition-colors">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuX9T0_XTY2e4HVFd9E8mQ5sSBT1q0O3ri2ELZ0JC_Bu7DTcBSPti75uWnUtG2VDNmz2cn7R4vXMfbGmH_0wyrEdtxFrNbyoq3FlpBGSpAMTEk5EYGFwonB3aqT0rWMw5AnEtVM3dBTs4loknTMV_8zH0rfZxSQz7OwfitKyH6_ABaWWCTK73cCegU6nkpda_ZCyEKlYe_4bX2mL3f_Fuwov-CQQW0crO2Eg6cM1fWYFULhOg" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover" data-stitch-original-src="84113229b6a9f00a===../../images/avatar_alex.jpg">
+          <span data-design-text-token="label-md" class="hidden md:inline font-body text-label-md text-on-surface">Alex Rivera</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-lg lg:px-2xl py-2xl pb-24 flex flex-col gap-2xl">
+      <!-- Page Heading -->
+      <div>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface mb-xs">Let&#39;s Understand Your Career Readiness.</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-secondary">Analyze your resume against your target job and discover your next steps.</p>
+      </div>
+
+      <!-- Row 1: Upload + Job Description -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+        <!-- Resume Upload Card -->
+        <article class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">1. Your Resume</h2>
+            <button id="loadSampleResumeBtn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-primary-soft text-on-primary-soft hover:bg-surface-subtle transition-colors text-label-md">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">bolt</span>
+              <span>Load Sample Resume</span>
+            </button>
+          </div>
+
+          <!-- Tabs: Upload vs Paste -->
+          <div role="tablist" aria-label="Resume input mode" class="inline-flex items-center gap-xs p-xs rounded-md bg-surface-subtle border border-outline w-fit">
+            <button role="tab" id="tabUploadMode" aria-selected="true" class="px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md">Upload File</button>
+            <button role="tab" id="tabPasteMode" aria-selected="false" class="px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md">Paste Resume Text</button>
+          </div>
+
+          <!-- Upload Dropzone Panel -->
+          <div id="panelUploadMode" class="flex flex-col gap-md flex-1">
+            <label for="resumeFileInput" class="border-2 border-dashed border-outline-strong rounded-lg p-xl bg-surface flex flex-col items-center justify-center text-center gap-sm cursor-pointer hover:border-primary transition-colors">
+              <span class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">upload_file</span>
+              </span>
+              <p data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Drag &amp; drop your resume here</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Supports PDF, DOCX, and TXT (max 5MB)</p>
+              <span class="mt-xs px-lg py-xs rounded-md bg-surface-card border border-outline text-label-md text-on-surface">Browse Files</span>
+              <input id="resumeFileInput" type="file" accept=".pdf,.docx,.txt" class="sr-only">
+            </label>
+
+            <!-- Uploaded File Preview -->
+            <div id="uploadedFilePreview" class="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-9 h-9 rounded-md bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">description</span>
+                </span>
+                <div class="min-w-0">
+                  <p id="uploadedFileName" data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface truncate">Alex_Rivera_Resume_2026.pdf</p>
+                  <p id="uploadedFileMeta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">412 KB • Parsed 14 skills &amp; 2 projects</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <button id="replaceFileBtn" type="button" class="px-sm py-xs rounded text-label-md text-primary hover:bg-primary-soft">Replace</button>
+                <button id="removeFileBtn" type="button" class="px-sm py-xs rounded text-label-md text-on-error-soft hover:bg-error-soft">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paste Text Panel -->
+          <div id="panelPasteMode" hidden class="flex flex-col gap-md flex-1">
+            <textarea id="resumeTextArea" rows="6" class="w-full rounded-md border border-outline bg-surface-card text-on-surface text-body-sm p-md focus:border-primary focus:ring-2 focus:ring-primary-soft" placeholder="Paste your resume text here...">Alex Rivera — B.S. Information Systems (2026)
+Skills: Python, Microsoft Excel, Data Analysis, Statistics, Basic SQL
+Experience: Academic Data Project — Worked with Excel for college project to clean 5,000 survey rows and compute summary metrics.</textarea>
+          </div>
+        </article>
+
+        <!-- Job Description Card -->
+        <article class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">2. Target Job Description</h2>
+            <select id="jdRoleSelect" class="rounded-md border border-outline bg-surface-card text-on-surface text-label-md py-xs pl-md pr-2xl focus:border-primary">
+              <option value="Data Analyst" selected>Data Analyst</option>
+              <option value="Python Developer">Python Developer</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Software Engineer">Software Engineer</option>
+              <option value="AI/ML Engineer">AI/ML Engineer</option>
+            </select>
+          </div>
+
+          <label class="flex flex-col gap-xs flex-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface-secondary">Paste job description</span>
+            <textarea id="jdTextArea" rows="6" class="w-full flex-1 rounded-md border border-outline bg-surface-card text-on-surface text-body-sm p-md focus:border-primary focus:ring-2 focus:ring-primary-soft">We are seeking a Junior Data Analyst to clean datasets, write SQL queries and aggregations, build Power BI dashboards, and communicate KPI insights using Python and Excel.</textarea>
+          </label>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md pt-xs">
+            <span id="analysisStatusText" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Ready to benchmark against Data Analyst</span>
+            <button id="analyzeBtn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-sm px-xl py-md rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Analyze My Resume</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 2: Readiness Score + Explainable Fit Breakdown -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+        <!-- Readiness Score Card -->
+        <article class="lg:col-span-5 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Job Readiness Score</h2>
+            <span class="px-md py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm tabular-nums">+28% Potential</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-xl py-sm">
+            <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+              <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" stroke="#E6E8EF" stroke-width="10" fill="none"></circle>
+                <circle cx="60" cy="60" r="50" stroke="#EEF2FF" stroke-width="10" fill="none" stroke-dasharray="314" stroke-dashoffset="25"></circle>
+                <circle id="readinessArc" cx="60" cy="60" r="50" stroke="#4F46E5" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="113"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="currentScoreVal" data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface tabular-nums">64%</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-secondary">Current</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-md flex-1 w-full">
+              <div class="p-md rounded-md bg-surface border border-outline flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Current Readiness</span>
+                <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">64%</span>
+              </div>
+              <div class="p-md rounded-md bg-primary-soft flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft">Projected Readiness</span>
+                <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-primary-soft tabular-nums">92%</span>
+              </div>
+              <div class="p-md rounded-md bg-success-soft flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-soft">Potential Improvement</span>
+                <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-success-soft tabular-nums">+28%</span>
+              </div>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary pt-md border-t border-outline">
+            Calculated from verified skill evidence, project depth, and ATS alignment against the target role. Projected readiness reflects completing recommended SQL and Power BI mini-projects—not a hiring guarantee.
+          </p>
+        </article>
+
+        <!-- Explainable Fit Breakdown -->
+        <article class="lg:col-span-7 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col justify-between gap-lg">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-xs">Explainable Fit Breakdown</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">How your current resume performs across four hiring signals.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-lg">
+            <div>
+              <div class="flex justify-between items-center mb-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Core Skills</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-primary tabular-nums">78%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
+                <div class="h-full bg-primary rounded-full" style="width: 78%"></div>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Strong Python and Excel foundation; missing Power BI and Advanced SQL.</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Experience Relevance</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-secondary-soft tabular-nums">65%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
+                <div class="h-full bg-secondary rounded-full" style="width: 65%"></div>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Academic reporting aligns well, though business KPI context is limited.</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Projects &amp; Proof</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-warning-soft tabular-nums">52%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
+                <div class="h-full bg-warning rounded-full" style="width: 52%"></div>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">SQL is listed as a skill but lacks a linked query or dashboard project.</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">ATS Alignment</span>
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-success-soft tabular-nums">70%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
+                <div class="h-full bg-success rounded-full" style="width: 70%"></div>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Clean section headers and readable structure; add measurable outcomes.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 3: Four-Tier Skill Matrix -->
+      <section id="skill-matrix" class="flex flex-col gap-lg">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Four-Tier Skill Matrix</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Every skill is categorized by actual evidence in your resume.</p>
+          </div>
+          <a href="../learning-roadmap/LearningRoadmap.html" class="inline-flex items-center gap-xs text-label-lg text-primary hover:underline">
+            <span>Close gaps in Learning Roadmap</span>
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-xl items-stretch">
+          <!-- MATCHED — Green -->
+          <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>MATCHED (8)
+              </span>
+              <span class="text-body-sm text-on-surface-secondary">Verified in resume</span>
+            </div>
+            <div class="flex flex-col gap-md">
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Python &amp; Data Analysis</span>
+                  <span class="text-label-sm text-on-success-soft bg-success-soft px-sm py-xs rounded-full">Strong Evidence</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> &#34;Built Python scripts to clean 5,000+ survey rows using pandas.&#34;</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Directly satisfies core data wrangling requirements.</p>
+                <span class="text-label-md text-on-success-soft">Action: Keep prominent in Skills &amp; Projects</span>
+              </div>
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Microsoft Excel</span>
+                  <span class="text-label-sm text-on-success-soft bg-success-soft px-sm py-xs rounded-full">Strong Evidence</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> &#34;Organized college dataset and computed summary pivot tables.&#34;</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Matches spreadsheet modeling criteria.</p>
+                <span class="text-label-md text-on-success-soft">Action: Reframe bullet with specific metrics</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- TRANSFERABLE — Blue -->
+          <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-secondary-soft text-on-secondary-soft text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>TRANSFERABLE (4)
+              </span>
+              <span class="text-body-sm text-on-surface-secondary">Bridgeable experience</span>
+            </div>
+            <div class="flex flex-col gap-md">
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Data Visualization</span>
+                  <span class="text-label-sm text-on-secondary-soft bg-secondary-soft px-sm py-xs rounded-full">From Excel Charts</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> &#34;Presented monthly trend charts in Excel for capstone.&#34;</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Charting &amp; KPI storytelling transfer directly to BI tools.</p>
+                <a href="../learning-roadmap/LearningRoadmap.html" class="text-label-md text-primary hover:underline">Action: Apply to Power BI Dashboards →</a>
+              </div>
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Stakeholder Reporting</span>
+                  <span class="text-label-sm text-on-secondary-soft bg-secondary-soft px-sm py-xs rounded-full">From Lab Briefs</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> &#34;Summarized findings for 12-person research seminar.&#34;</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Translating technical numbers into plain summaries fits analyst roles.</p>
+                <span class="text-label-md text-on-secondary-soft">Action: Highlight executive summary framing</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- WEAK — Amber -->
+          <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-soft text-on-warning-soft text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>WEAK (2)
+              </span>
+              <span class="text-body-sm text-on-surface-secondary">Needs project proof</span>
+            </div>
+            <div class="flex flex-col gap-md">
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SQL Queries</span>
+                  <span class="text-label-sm text-on-warning-soft bg-warning-soft px-sm py-xs rounded-full">Mentioned Only</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> Listed &#34;Basic SQL&#34; under Skills with no project or work bullet.</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Recruiters filter out unsubstantiated tool keywords.</p>
+                <a href="../project-builder/MiniProjectBuilder.html" class="text-label-md text-primary hover:underline">Action: Build SQL Sales Analysis Dashboard →</a>
+              </div>
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Data Cleaning</span>
+                  <span class="text-label-sm text-on-warning-soft bg-warning-soft px-sm py-xs rounded-full">Low Detail</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Evidence:</strong> &#34;Cleaned survey data&#34; lacks volume or method.</p>
+                <p class="text-body-sm text-on-surface-secondary"><strong>AI Note:</strong> Specify null handling, deduplication, or validation steps.</p>
+                <a href="../resume-builder/AIResumeBuilder.html" class="text-label-md text-primary hover:underline">Action: Refine in Resume Builder →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- MISSING — Red -->
+          <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-soft text-on-error-soft text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-error"></span>MISSING (3)
+              </span>
+              <span class="text-body-sm text-on-surface-secondary">Required by target role</span>
+            </div>
+            <div class="flex flex-col gap-md">
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Power BI</span>
+                  <span class="text-label-sm text-on-error-soft bg-error-soft px-sm py-xs rounded-full">Not Found</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Why it matters:</strong> Mentioned 3× in the Data Analyst job description for KPI reporting.</p>
+                <a href="../learning-roadmap/LearningRoadmap.html" class="text-label-md text-primary hover:underline">Action: Start Microsoft Learn Power BI Path →</a>
+              </div>
+              <div class="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Advanced SQL (JOINs &amp; Window Functions)</span>
+                  <span class="text-label-sm text-on-error-soft bg-error-soft px-sm py-xs rounded-full">Not Found</span>
+                </div>
+                <p class="text-body-sm text-on-surface-secondary"><strong>Why it matters:</strong> Essential for multi-table revenue and cohort analysis.</p>
+                <a href="../learning-roadmap/LearningRoadmap.html" class="text-label-md text-primary hover:underline">Action: Start Step 01 SQL Course →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Row 4: Resume Authenticity Translator & Fit Summary -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+        <!-- Resume Authenticity Translator -->
+        <article class="lg:col-span-7 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Make Your Experience Speak Better.</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Strengthen weak phrasing without fabricating roles, tools, or metrics.</p>
+            </div>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-soft text-on-warning-soft text-label-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">shield</span>
+              <span>Authentic Reframing — No Invented Experience</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="p-lg rounded-md bg-surface border border-outline flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-surface-secondary">ORIGINAL BULLET</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">&#34;Worked with Excel for college project.&#34;</p>
+            </div>
+            <div class="p-lg rounded-md bg-primary-soft border border-outline flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-on-primary-soft">AUTHENTICALLY IMPROVED</span>
+              <p id="improvedBulletText" data-design-text-token="body-md" class="font-body text-body-md text-on-primary-soft">&#34;Used Microsoft Excel to organize project data, perform calculations and present findings.&#34;</p>
+            </div>
+          </div>
+
+          <div id="translatorFeedback" hidden class="p-md rounded-md bg-success-soft text-on-success-soft text-body-sm flex items-center gap-sm">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">check_circle</span>
+            <span>Suggestion accepted and queued for your Resume Builder draft.</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-md pt-xs">
+            <button id="acceptSuggestionBtn" type="button" class="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg cursor-pointer">Accept Suggestion</button>
+            <button id="editSuggestionBtn" type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg cursor-pointer">Edit</button>
+            <button id="rejectSuggestionBtn" type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-error-soft hover:bg-error-soft text-label-lg cursor-pointer">Reject</button>
+          </div>
+        </article>
+
+        <!-- Fit Summary -->
+        <article class="lg:col-span-5 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Why You Are or Aren&#39;t a Strong Fit.</h2>
+          <ul class="flex flex-col gap-md text-body-sm text-on-surface-secondary">
+            <li class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-on-success-soft text-headline-sm shrink-0" aria-hidden="true">check_circle</span>
+              <span><strong class="text-on-surface">Strongest qualifications:</strong> Python data cleaning and Excel quantitative modeling.</span>
+            </li>
+            <li class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-on-secondary-soft text-headline-sm shrink-0" aria-hidden="true">swap_horiz</span>
+              <span><strong class="text-on-surface">Transferable skills:</strong> Academic trend charting transfers smoothly to BI dashboards.</span>
+            </li>
+            <li class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-on-error-soft text-headline-sm shrink-0" aria-hidden="true">error</span>
+              <span><strong class="text-on-surface">Important skill gaps:</strong> Power BI and multi-table SQL aggregations lack project evidence.</span>
+            </li>
+            <li class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-primary text-headline-sm shrink-0" aria-hidden="true">arrow_forward</span>
+              <span><strong class="text-on-surface">Recommended next steps:</strong> Complete Step 01 SQL course and build the Sales Analysis Dashboard.</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating AI Career Copilot Button & Drawer -->
+  <button id="copilotFab" type="button" aria-label="Open SkillBridge AI Copilot" class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-sm px-lg py-md rounded-full bg-primary text-on-primary shadow-lg hover:bg-primary-hover transition-transform hover:scale-105 cursor-pointer">
+    <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+    <span data-design-text-token="label-lg" class="font-body text-label-lg">AI Copilot</span>
+  </button>
+
+  <aside id="copilotDrawer" hidden class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface-card border-l border-outline shadow-2xl flex flex-col">
+    <div class="p-lg border-b border-outline flex items-center justify-between gap-md">
+      <div>
+        <h3 class="font-headline text-headline-sm text-on-surface">SkillBridge AI Copilot</h3>
+        <p class="font-body text-body-sm text-on-surface-secondary">Connected to Resume + Data Analyst + Roadmap</p>
+      </div>
+      <button id="closeCopilotBtn" type="button" aria-label="Close Copilot" class="w-9 h-9 rounded-md border border-outline flex items-center justify-center text-on-surface-secondary hover:bg-surface-subtle">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div id="copilotMessages" class="flex-1 p-lg overflow-y-auto flex flex-col gap-md bg-surface">
+      <div class="p-md rounded-lg bg-surface-card border border-outline text-body-sm text-on-surface">
+        Hi Alex! Based on your resume, you already have <strong>8 matched skills</strong> including Python and Excel. Your biggest readiness boost (+11%) comes from proving <strong>SQL</strong> with a mini-project.
+      </div>
+      <div class="flex flex-wrap gap-xs">
+        <button type="button" class="copilot-chip px-md py-xs rounded-full bg-primary-soft text-on-primary-soft text-label-md hover:bg-surface-subtle">Why am I missing SQL?</button>
+        <button type="button" class="copilot-chip px-md py-xs rounded-full bg-primary-soft text-on-primary-soft text-label-md hover:bg-surface-subtle">Which mini-project first?</button>
+      </div>
+    </div>
+    <form id="copilotForm" class="p-md border-t border-outline flex items-center gap-sm bg-surface-card">
+      <input id="copilotInput" type="text" placeholder="Ask about your resume or roadmap..." class="min-w-0 flex-1 rounded-md border border-outline bg-surface text-on-surface text-body-sm px-md py-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <button type="submit" class="px-md py-sm rounded-md bg-primary text-on-primary text-label-md hover:bg-primary-hover">Send</button>
+    </form>
+  </aside>
+
+  <script>
+    (function () {
+      const tabUpload = document.getElementById('tabUploadMode');
+      const tabPaste = document.getElementById('tabPasteMode');
+      const panelUpload = document.getElementById('panelUploadMode');
+      const panelPaste = document.getElementById('panelPasteMode');
+
+      tabUpload.addEventListener('click', function () {
+        tabUpload.setAttribute('aria-selected', 'true');
+        tabPaste.setAttribute('aria-selected', 'false');
+        tabUpload.className = 'px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md';
+        tabPaste.className = 'px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md';
+        panelUpload.removeAttribute('hidden');
+        panelPaste.setAttribute('hidden', '');
+      });
+
+      tabPaste.addEventListener('click', function () {
+        tabPaste.setAttribute('aria-selected', 'true');
+        tabUpload.setAttribute('aria-selected', 'false');
+        tabPaste.className = 'px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md';
+        tabUpload.className = 'px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md';
+        panelPaste.removeAttribute('hidden');
+        panelUpload.setAttribute('hidden', '');
+      });
+
+      document.getElementById('loadSampleResumeBtn').addEventListener('click', function () {
+        document.getElementById('uploadedFileName').textContent = 'Alex_Rivera_Data_Analyst_Sample.pdf';
+        document.getElementById('uploadedFileMeta').textContent = '384 KB • Loaded sample resume (14 skills parsed)';
+        document.getElementById('uploadedFilePreview').removeAttribute('hidden');
+      });
+
+      document.getElementById('removeFileBtn').addEventListener('click', function () {
+        document.getElementById('uploadedFilePreview').setAttribute('hidden', '');
+      });
+
+      document.getElementById('analyzeBtn').addEventListener('click', function () {
+        const status = document.getElementById('analysisStatusText');
+        const role = document.getElementById('jdRoleSelect').value;
+        status.textContent = 'Analyzing evidence against ' + role + '...';
+        setTimeout(function () {
+          status.textContent = 'Analysis updated for ' + role + ' (Simulated AI)';
+        }, 500);
+      });
+
+      document.getElementById('acceptSuggestionBtn').addEventListener('click', function () {
+        document.getElementById('translatorFeedback').removeAttribute('hidden');
+      });
+
+      const fab = document.getElementById('copilotFab');
+      const drawer = document.getElementById('copilotDrawer');
+      const closeBtn = document.getElementById('closeCopilotBtn');
+      fab.addEventListener('click', function () { drawer.removeAttribute('hidden'); });
+      closeBtn.addEventListener('click', function () { drawer.setAttribute('hidden', ''); });
+
+      document.getElementById('copilotForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('copilotInput');
+        const val = input.value.trim();
+        if (!val) return;
+        const msgs = document.getElementById('copilotMessages');
+        const u = document.createElement('div');
+        u.className = 'p-md rounded-lg bg-primary text-on-primary text-body-sm self-end max-w-xs';
+        u.textContent = val;
+        msgs.appendChild(u);
+        input.value = '';
+        setTimeout(function () {
+          const b = document.createElement('div');
+          b.className = 'p-md rounded-lg bg-surface-card border border-outline text-body-sm text-on-surface';
+          b.textContent = 'Your resume lists "Basic SQL" without a project bullet. Completing Step 01 (SQL for Data Analysis) and the SQL Sales Analysis Dashboard will give you verifiable query evidence.';
+          msgs.appendChild(b);
+          msgs.scrollTop = msgs.scrollHeight;
+        }, 350);
+      });
+    })();
+  </script>
+
+
+</body></html>

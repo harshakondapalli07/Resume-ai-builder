@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google user profile, onboarding preferences, and target career configuration. Contains private PII (email) accessible only to the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "experienceLevel": { "type": "string", "maxLength": 60 },
+        "targetRole": { "type": "string", "maxLength": 80 },
+        "onboardingComplete": { "type": "boolean" },
+        "authenticGuardrails": { "type": "boolean" },
+        "weeklyReminders": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "targetRole", "onboardingComplete", "authenticGuardrails", "weeklyReminders", "createdAt", "updatedAt"]
+    },
+    "ResumeRecord": {
+      "title": "ResumeRecord",
+      "description": "Extracted resume content and file metadata belonging to a user (no raw binary blobs).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "fileMeta": { "type": "string", "maxLength": 255 },
+        "resumeText": { "type": "string", "maxLength": 30000 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "fileName", "fileMeta", "resumeText", "isActive", "createdAt", "updatedAt"]
+    },
+    "ResumeAnalysis": {
+      "title": "ResumeAnalysis",
+      "description": "Semantic AI analysis of a resume against a target job description, including four-tier skill assessments and reframing suggestions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "maxLength": 80 },
+        "jobDescription": { "type": "string", "maxLength": 12000 },
+        "baseScore": { "type": "number" },
+        "projectedScore": { "type": "number" },
+        "breakdown": { "type": "object" },
+        "counts": { "type": "object" },
+        "skills": { "type": "object" },
+        "reframing": { "type": "object" },
+        "fitSummary": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "targetRole", "jobDescription", "baseScore", "projectedScore", "breakdown", "counts", "skills", "reframing", "fitSummary", "createdAt", "updatedAt"]
+    },
+    "LearningRoadmap": {
+      "title": "LearningRoadmap",
+      "description": "Personalized learning roadmap generated from resume gaps and target role.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "maxLength": 80 },
+        "rationale": { "type": "string", "maxLength": 1000 },
+        "courses": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "targetRole", "courses", "createdAt", "updatedAt"]
+    },
+    "CourseProgress": {
+      "title": "CourseProgress",
+      "description": "Per-course study progress for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "courseTitle", "provider", "status", "updatedAt"]
+    },
+    "MiniProject": {
+      "title": "MiniProject",
+      "description": "Guided mini-project including milestones, acceptance criteria, submission evidence, and verification status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "objective": { "type": "string", "maxLength": 2000 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "duration": { "type": "string", "maxLength": 60 },
+        "skillTag": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Not Submitted", "Submitted", "Under Review", "Needs Improvement", "Verified"] },
+        "milestones": { "type": "array" },
+        "addedToResume": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "objective", "difficulty", "status", "milestones", "addedToResume", "createdAt", "updatedAt"]
+    },
+    "VerifiedSkill": {
+      "title": "VerifiedSkill",
+      "description": "Verified skill evidence derived from a verified mini-project submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillName": { "type": "string", "maxLength": 120 },
+        "sourceProjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceProjectTitle": { "type": "string", "maxLength": 200 },
+        "evidence": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "skillName", "sourceProjectId", "sourceProjectTitle", "evidence", "createdAt"]
+    },
+    "ResumeVersion": {
+      "title": "ResumeVersion",
+      "description": "Saved resume builder draft or version snapshot with verified and unverified project entries clearly separated.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 120 },
+        "targetRole": { "type": "string", "maxLength": 80 },
+        "draft": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "label", "targetRole", "draft", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Persistent AI Career Copilot message belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "maxLength": 4000 },
+        "timestampLabel": { "type": "string", "maxLength": 40 },
+        "meta": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "role", "text", "timestampLabel", "createdAt"]
+    },
+    "ReadinessHistoryEntry": {
+      "title": "ReadinessHistoryEntry",
+      "description": "Audit log of job readiness score changes and their evidence-based reasons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "score": { "type": "number" },
+        "projectedScore": { "type": "number" },
+        "delta": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 500 },
+        "source": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "score", "projectedScore", "delta", "reason", "source", "createdAt"]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "Career improvement activity timeline entry shown on the user profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "isHighlight": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "subtitle", "dateLabel", "isHighlight", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences document owned exclusively by userId."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeRecord" },
+      "description": "User's uploaded or pasted resumes."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/ResumeAnalysis" },
+      "description": "Semantic resume analysis records and four-tier skill gaps."
+    },
+    "/users/{userId}/roadmaps/{roadmapId}": {
+      "schema": { "$ref": "#/entities/LearningRoadmap" },
+      "description": "Personalized learning roadmaps generated per role."
+    },
+    "/users/{userId}/courseProgress/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseProgress" },
+      "description": "Per-course study completion tracking."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/MiniProject" },
+      "description": "Guided mini-projects, milestones, submissions, and verification results."
+    },
+    "/users/{userId}/verifiedSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/VerifiedSkill" },
+      "description": "Skills verified by evaluated project evidence."
+    },
+    "/users/{userId}/resumeVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/ResumeVersion" },
+      "description": "Active resume draft and saved resume builder snapshots."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "AI Career Copilot conversation history."
+    },
+    "/users/{userId}/readinessHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/ReadinessHistoryEntry" },
+      "description": "Readiness score change history and reasons."
+    },
+    "/users/{userId}/timeline/{entryId}": {
+      "schema": { "$ref": "#/entities/TimelineEvent" },
+      "description": "Career improvement activity timeline."
+    }
+  }
+}

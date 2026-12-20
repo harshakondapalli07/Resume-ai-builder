@@ -1,0 +1,462 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personalized Learning Roadmap — SkillBridge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d37d9df6bca914d6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F8FC',
+        'on-surface': '#171923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171923',
+        'surface-subtle': '#F1F3F9',
+        'on-surface-subtle': '#475467',
+        'on-surface-secondary': '#667085',
+        'on-surface-muted': '#98A2B3',
+        'outline': '#E6E8EF',
+        'outline-strong': '#D0D5DD',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-soft': '#EEF2FF',
+        'on-primary-soft': '#3730A3',
+        'secondary': '#3B82F6',
+        'on-secondary': '#001A42',
+        'secondary-soft': '#EFF6FF',
+        'on-secondary-soft': '#1D4ED8',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-soft': '#ECFDF5',
+        'on-success-soft': '#047857',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-soft': '#FFFBEB',
+        'on-warning-soft': '#B45309',
+        'error': '#EF4444',
+        'on-error': '#3C0909',
+        'error-soft': '#FEF2F2',
+        'on-error-soft': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Persistent Sidebar -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-surface-card border-r border-outline min-h-screen sticky top-0 z-30">
+    <div class="h-16 px-xl flex items-center gap-sm border-b border-outline">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-sm">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#EEF2FF"></rect>
+          <path d="M7 21C9.5 14 13 11 16 11C19 11 22.5 14 25 21" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="7" cy="21" r="2.5" fill="#4F46E5"></circle>
+          <circle cx="25" cy="21" r="2.5" fill="#10B981"></circle>
+          <path d="M16 5L17.2 8.2L20.4 9.4L17.2 10.6L16 13.8L14.8 10.6L11.6 9.4L14.8 8.2L16 5Z" fill="#4F46E5"></path>
+        </svg>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SkillBridge AI</span>
+      </a>
+    </div>
+
+    <nav aria-label="Workspace navigation" class="flex-1 p-md flex flex-col gap-xs">
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Overview</span>
+      </a>
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">document_scanner</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Resume Analyzer</span>
+      </a>
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html#skill-matrix" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">grid_view</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Skill Gap Matrix</span>
+      </a>
+      <a href="LearningRoadmap.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-primary-soft text-on-primary-soft">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">route</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Learning Roadmap</span>
+      </a>
+      <a href="../project-builder/MiniProjectBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">build_circle</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Project Builder</span>
+      </a>
+      <a href="../ai-copilot/AICareerCopilot.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">AI Copilot</span>
+      </a>
+      <a href="../resume-builder/AIResumeBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">edit_document</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Resume Builder</span>
+      </a>
+      <div class="my-sm border-t border-outline"></div>
+      <a href="../profile-progress/UserProfileProgress.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">person</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">My Profile</span>
+      </a>
+      <a href="../profile-progress/UserProfileProgress.html#settings" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Settings</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-outline">
+      <div class="p-md rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface">Simulated AI Mode</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Interactive demo data active. No hiring guarantees.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar (Shell Parity) -->
+    <header class="h-16 bg-surface-card border-b border-outline px-lg lg:px-2xl flex items-center justify-between gap-lg sticky top-0 z-20">
+      <div class="flex items-center gap-md">
+        <button id="mobileSidebarBtn" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-outline text-on-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Good morning, Alex!</p>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <label class="hidden sm:flex items-center gap-sm">
+          <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface-secondary">Target Role:</span>
+          <select class="rounded-md border border-outline bg-surface-card text-on-surface text-label-lg py-xs pl-md pr-2xl focus:border-primary focus:ring-2 focus:ring-primary-soft">
+            <option selected>Data Analyst</option>
+            <option>Python Developer</option>
+            <option>Frontend Developer</option>
+            <option>Software Engineer</option>
+            <option>AI/ML Engineer</option>
+          </select>
+        </label>
+
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md border border-outline bg-surface-card text-on-surface-secondary hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+        </button>
+
+        <a href="../profile-progress/UserProfileProgress.html" class="flex items-center gap-sm rounded-full p-xs pr-md border border-outline hover:bg-surface-subtle transition-colors">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuX9T0_XTY2e4HVFd9E8mQ5sSBT1q0O3ri2ELZ0JC_Bu7DTcBSPti75uWnUtG2VDNmz2cn7R4vXMfbGmH_0wyrEdtxFrNbyoq3FlpBGSpAMTEk5EYGFwonB3aqT0rWMw5AnEtVM3dBTs4loknTMV_8zH0rfZxSQz7OwfitKyH6_ABaWWCTK73cCegU6nkpda_ZCyEKlYe_4bX2mL3f_Fuwov-CQQW0crO2Eg6cM1fWYFULhOg" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover" data-stitch-original-src="84113229b6a9f00a===../../images/avatar_alex.jpg">
+          <span data-design-text-token="label-md" class="hidden md:inline font-body text-label-md text-on-surface">Alex Rivera</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-lg lg:px-2xl py-2xl flex flex-col gap-2xl">
+      <!-- Header & Readiness Progress -->
+      <section class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+          <div>
+            <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface">Your Personalized Career Growth Roadmap.</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Free curated courses paired with practical mini-projects to verify your skills.</p>
+          </div>
+          <div class="flex items-center gap-md shrink-0">
+            <div class="px-md py-sm rounded-md bg-surface border border-outline text-center">
+              <span class="block text-label-sm text-on-surface-secondary">Current</span>
+              <span id="roadmapCurrentScore" class="font-headline text-headline-md text-on-surface tabular-nums">64%</span>
+            </div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_forward</span>
+            <div class="px-md py-sm rounded-md bg-primary-soft text-center">
+              <span class="block text-label-sm text-on-primary-soft">Projected</span>
+              <span class="font-headline text-headline-md text-on-primary-soft tabular-nums">92%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-surface-subtle overflow-hidden relative">
+          <div class="h-full bg-primary-soft rounded-full" style="width: 92%"></div>
+          <div id="roadmapProgressBar" class="h-full bg-primary rounded-full absolute top-0 left-0 transition-all" style="width: 64%"></div>
+        </div>
+
+        <!-- Filter Options -->
+        <div class="flex flex-wrap items-center gap-sm" role="group" aria-label="Filter courses">
+          <button type="button" data-filter="all" class="filter-pill px-md py-xs rounded-full bg-primary text-on-primary text-label-md cursor-pointer">All Courses</button>
+          <button type="button" data-filter="certificate" class="filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer">Free Certificates</button>
+          <button type="button" data-filter="under10" class="filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer">Under 10 Hours</button>
+          <button type="button" data-filter="beginner" class="filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer">Beginner Friendly</button>
+          <button type="button" data-filter="intermediate" class="filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer">Intermediate</button>
+          <button type="button" data-filter="advanced" class="filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer">Advanced</button>
+        </div>
+      </section>
+
+      <!-- Progress Toast -->
+      <div id="roadmapToast" hidden class="p-md rounded-lg bg-success-soft border border-outline text-on-success-soft text-body-sm flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">check_circle</span>
+          <span id="roadmapToastText">Course marked completed! Complete the attached mini-project to verify your skill for readiness scoring.</span>
+        </div>
+        <a href="../project-builder/MiniProjectBuilder.html" class="font-semibold underline shrink-0">Open Project Builder</a>
+      </div>
+
+      <!-- Two-Column Layout: Vertical Roadmap + Summary Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+        <!-- Vertical Connected Roadmap -->
+        <section class="lg:col-span-8 flex flex-col gap-xl relative">
+          <!-- Step 01 -->
+          <article class="roadmap-card bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg" data-tags="all certificate beginner">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-primary-soft text-on-primary-soft">STEP 01 — SQL FUNDAMENTALS</span>
+                <span class="px-sm py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">Free</span>
+                <span class="px-sm py-xs rounded-full bg-secondary-soft text-on-secondary-soft text-label-sm">Beginner</span>
+              </div>
+              <span class="text-label-md text-on-surface-secondary tabular-nums">10 hours • +11% Impact (with project)</span>
+            </div>
+
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-xs">SQL for Data Analysis</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary mb-sm">Provider: <strong>IBM SkillsBuild</strong> • Certificate: <strong>Verified Free Digital Credential</strong></p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Master SELECT queries, multi-table JOINs, GROUP BY aggregations, and filtering to extract business metrics from relational databases.</p>
+            </div>
+
+            <div class="p-md rounded-md bg-surface border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-primary">ATTACHED MINI-PROJECT • 3–5 HOURS</span>
+                <p data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Build a SQL Sales Analysis Dashboard</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Outcome: Demonstrate SQL queries, aggregations, and revenue insights.</p>
+              </div>
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-md py-xs rounded-md bg-primary-soft text-on-primary-soft text-label-md shrink-0 text-center">Open Project</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-md pt-sm border-t border-outline">
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Start Learning</a>
+              <button type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg">View Course</button>
+              <button type="button" class="mark-complete-btn px-lg py-sm rounded-md bg-surface-card border border-outline text-on-success-soft hover:bg-success-soft text-label-lg cursor-pointer">Mark Completed</button>
+            </div>
+          </article>
+
+          <!-- Step 02 -->
+          <article class="roadmap-card bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg" data-tags="all under10 beginner">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-primary-soft text-on-primary-soft">STEP 02 — BI &amp; VISUALIZATION</span>
+                <span class="px-sm py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">Free</span>
+                <span class="px-sm py-xs rounded-full bg-secondary-soft text-on-secondary-soft text-label-sm">Beginner</span>
+              </div>
+              <span class="text-label-md text-on-surface-secondary tabular-nums">8 hours • +9% Impact (with project)</span>
+            </div>
+
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-xs">Get Started Building with Power BI</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary mb-sm">Provider: <strong>Microsoft Learn</strong> • Certificate: <strong>Free Learning Badge (Paid Exam for Cert)</strong></p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Connect data sources, model relationships, and design interactive executive KPI dashboards.</p>
+            </div>
+
+            <div class="p-md rounded-md bg-surface border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-primary">ATTACHED MINI-PROJECT • 3 HOURS</span>
+                <p data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Executive Retail KPI Dashboard</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Outcome: Publish interactive regional sales &amp; margin visualizations.</p>
+              </div>
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-md py-xs rounded-md bg-primary-soft text-on-primary-soft text-label-md shrink-0 text-center">Open Project</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-md pt-sm border-t border-outline">
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Start Learning</a>
+              <button type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg">View Course</button>
+              <button type="button" class="mark-complete-btn px-lg py-sm rounded-md bg-surface-card border border-outline text-on-success-soft hover:bg-success-soft text-label-lg cursor-pointer">Mark Completed</button>
+            </div>
+          </article>
+
+          <!-- Step 03 -->
+          <article class="roadmap-card bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg" data-tags="all certificate intermediate">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-primary-soft text-on-primary-soft">STEP 03 — PYTHON ANALYTICS</span>
+                <span class="px-sm py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">Free</span>
+                <span class="px-sm py-xs rounded-full bg-warning-soft text-on-warning-soft text-label-sm">Intermediate</span>
+              </div>
+              <span class="text-label-md text-on-surface-secondary tabular-nums">12 hours • +5% Impact (with project)</span>
+            </div>
+
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-xs">Data Analysis with Python</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary mb-sm">Provider: <strong>freeCodeCamp</strong> • Certificate: <strong>Verified Free Certification</strong></p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Deepen NumPy, Pandas, and Matplotlib proficiency with real-world exploratory data analysis notebooks.</p>
+            </div>
+
+            <div class="p-md rounded-md bg-surface border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-primary">ATTACHED MINI-PROJECT • 4 HOURS</span>
+                <p data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Customer Churn Exploratory Notebook</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">Outcome: Quantify retention drivers with clean reproducible code.</p>
+              </div>
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-md py-xs rounded-md bg-primary-soft text-on-primary-soft text-label-md shrink-0 text-center">Open Project</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-md pt-sm border-t border-outline">
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Start Learning</a>
+              <button type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg">View Course</button>
+              <button type="button" class="mark-complete-btn px-lg py-sm rounded-md bg-surface-card border border-outline text-on-success-soft hover:bg-success-soft text-label-lg cursor-pointer">Mark Completed</button>
+            </div>
+          </article>
+
+          <!-- Step 04 -->
+          <article class="roadmap-card bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg" data-tags="all under10 intermediate">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded bg-primary-soft text-on-primary-soft">STEP 04 — CLOUD &amp; NOSQL DATA</span>
+                <span class="px-sm py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">Free</span>
+                <span class="px-sm py-xs rounded-full bg-warning-soft text-on-warning-soft text-label-sm">Intermediate</span>
+              </div>
+              <span class="text-label-md text-on-surface-secondary tabular-nums">6 hours • +3% Impact (with project)</span>
+            </div>
+
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-xs">MongoDB Aggregation &amp; AWS Data Foundations</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary mb-sm">Providers: <strong>MongoDB University &amp; AWS Skill Builder</strong> • Certificate: <strong>Free Proof of Completion</strong></p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Understand document pipelines and cloud analytics storage used by modern product teams.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-md pt-sm border-t border-outline">
+              <a href="../project-builder/MiniProjectBuilder.html" class="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Start Learning</a>
+              <button type="button" class="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg">View Course</button>
+              <button type="button" class="mark-complete-btn px-lg py-sm rounded-md bg-surface-card border border-outline text-on-success-soft hover:bg-success-soft text-label-lg cursor-pointer">Mark Completed</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Right-Side Summary Panel -->
+        <aside class="lg:col-span-4 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg sticky top-24">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Roadmap Summary</h2>
+
+          <div class="grid grid-cols-2 gap-md">
+            <div class="p-md rounded-md bg-surface border border-outline">
+              <span class="block text-label-sm text-on-surface-secondary">Total Hours</span>
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">36 hrs</span>
+            </div>
+            <div class="p-md rounded-md bg-surface border border-outline">
+              <span class="block text-label-sm text-on-surface-secondary">Total Courses</span>
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">4</span>
+            </div>
+            <div class="p-md rounded-md bg-surface border border-outline">
+              <span class="block text-label-sm text-on-surface-secondary">Free Certificates</span>
+              <span class="font-headline text-headline-md text-on-success-soft tabular-nums">2 Verified</span>
+            </div>
+            <div class="p-md rounded-md bg-surface border border-outline">
+              <span class="block text-label-sm text-on-surface-secondary">Mini-Projects</span>
+              <span class="font-headline text-headline-md text-primary tabular-nums">3</span>
+            </div>
+          </div>
+
+          <div class="p-lg rounded-md bg-primary-soft flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-on-primary-soft">Why this learning order?</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-soft">
+              SQL is sequenced first because it appears in 90% of Data Analyst screens and closes your largest evidence gap (+11%). Power BI follows immediately to turn your existing Excel charting into a modern BI portfolio piece.
+            </p>
+          </div>
+
+          <a href="../ai-copilot/AICareerCopilot.html" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+            <span>Ask AI Copilot About My Roadmap</span>
+          </a>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const pills = document.querySelectorAll('.filter-pill');
+      const cards = document.querySelectorAll('.roadmap-card');
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const filter = pill.getAttribute('data-filter');
+          pills.forEach(function (p) {
+            p.className = 'filter-pill px-md py-xs rounded-full bg-surface-subtle text-on-surface-subtle hover:bg-surface text-label-md cursor-pointer';
+          });
+          pill.className = 'filter-pill px-md py-xs rounded-full bg-primary text-on-primary text-label-md cursor-pointer';
+          cards.forEach(function (card) {
+            const tags = card.getAttribute('data-tags') || '';
+            if (filter === 'all' || tags.includes(filter)) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      const completeBtns = document.querySelectorAll('.mark-complete-btn');
+      completeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.textContent = 'Completed ✓';
+          btn.className = 'mark-complete-btn px-lg py-sm rounded-md bg-success-soft text-on-success-soft text-label-lg';
+          document.getElementById('roadmapToast').removeAttribute('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

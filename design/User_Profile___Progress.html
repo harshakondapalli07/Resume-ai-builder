@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile &amp; Progress — SkillBridge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d37d9df6bca914d6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F8FC',
+        'on-surface': '#171923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171923',
+        'surface-subtle': '#F1F3F9',
+        'on-surface-subtle': '#475467',
+        'on-surface-secondary': '#667085',
+        'on-surface-muted': '#98A2B3',
+        'outline': '#E6E8EF',
+        'outline-strong': '#D0D5DD',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-soft': '#EEF2FF',
+        'on-primary-soft': '#3730A3',
+        'secondary': '#3B82F6',
+        'on-secondary': '#001A42',
+        'secondary-soft': '#EFF6FF',
+        'on-secondary-soft': '#1D4ED8',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-soft': '#ECFDF5',
+        'on-success-soft': '#047857',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-soft': '#FFFBEB',
+        'on-warning-soft': '#B45309',
+        'error': '#EF4444',
+        'on-error': '#3C0909',
+        'error-soft': '#FEF2F2',
+        'on-error-soft': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Persistent Sidebar -->
+  <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-surface-card border-r border-outline min-h-screen sticky top-0 z-30">
+    <div class="h-16 px-xl flex items-center gap-sm border-b border-outline">
+      <a href="../landing-page/LandingPage.html" class="flex items-center gap-sm">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#EEF2FF"></rect>
+          <path d="M7 21C9.5 14 13 11 16 11C19 11 22.5 14 25 21" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="7" cy="21" r="2.5" fill="#4F46E5"></circle>
+          <circle cx="25" cy="21" r="2.5" fill="#10B981"></circle>
+          <path d="M16 5L17.2 8.2L20.4 9.4L17.2 10.6L16 13.8L14.8 10.6L11.6 9.4L14.8 8.2L16 5Z" fill="#4F46E5"></path>
+        </svg>
+        <span class="font-headline text-headline-sm text-on-surface">SkillBridge AI</span>
+      </a>
+    </div>
+
+    <nav aria-label="Workspace navigation" class="flex-1 p-md flex flex-col gap-xs">
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+        <span class="font-body text-label-lg">Overview</span>
+      </a>
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">document_scanner</span>
+        <span class="font-body text-label-lg">Resume Analyzer</span>
+      </a>
+      <a href="../resume-analyzer/ResumeAnalyzerDashboard.html#skill-matrix" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">grid_view</span>
+        <span class="font-body text-label-lg">Skill Gap Matrix</span>
+      </a>
+      <a href="../learning-roadmap/LearningRoadmap.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">route</span>
+        <span class="font-body text-label-lg">Learning Roadmap</span>
+      </a>
+      <a href="../project-builder/MiniProjectBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">build_circle</span>
+        <span class="font-body text-label-lg">Project Builder</span>
+      </a>
+      <a href="../ai-copilot/AICareerCopilot.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">auto_awesome</span>
+        <span class="font-body text-label-lg">AI Copilot</span>
+      </a>
+      <a href="../resume-builder/AIResumeBuilder.html" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">edit_document</span>
+        <span class="font-body text-label-lg">Resume Builder</span>
+      </a>
+      <div class="my-sm border-t border-outline"></div>
+      <a href="UserProfileProgress.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-primary-soft text-on-primary-soft">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">person</span>
+        <span class="font-body text-label-lg">My Profile</span>
+      </a>
+      <a href="#settings" class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+        <span class="font-body text-label-lg">Settings</span>
+      </a>
+    </nav>
+
+    <div class="p-md border-t border-outline">
+      <div class="p-md rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+        <span class="font-body text-label-md text-on-surface">Simulated AI Mode</span>
+        <p class="font-body text-body-sm text-on-surface-secondary">Interactive demo data active. No hiring guarantees.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-16 bg-surface-card border-b border-outline px-lg lg:px-2xl flex items-center justify-between gap-lg sticky top-0 z-20">
+      <p class="font-headline text-headline-sm text-on-surface">Good morning, Alex!</p>
+      <div class="flex items-center gap-md">
+        <label class="hidden sm:flex items-center gap-sm">
+          <span class="font-body text-label-md text-on-surface-secondary">Target Role:</span>
+          <select class="rounded-md border border-outline bg-surface-card text-on-surface text-label-lg py-xs pl-md pr-2xl focus:border-primary">
+            <option selected>Data Analyst</option>
+            <option>Python Developer</option>
+            <option>Frontend Developer</option>
+            <option>Software Engineer</option>
+            <option>AI/ML Engineer</option>
+          </select>
+        </label>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md border border-outline bg-surface-card text-on-surface-secondary hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+        </button>
+        <a href="UserProfileProgress.html" class="flex items-center gap-sm rounded-full p-xs pr-md border border-outline hover:bg-surface-subtle transition-colors">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuX9T0_XTY2e4HVFd9E8mQ5sSBT1q0O3ri2ELZ0JC_Bu7DTcBSPti75uWnUtG2VDNmz2cn7R4vXMfbGmH_0wyrEdtxFrNbyoq3FlpBGSpAMTEk5EYGFwonB3aqT0rWMw5AnEtVM3dBTs4loknTMV_8zH0rfZxSQz7OwfitKyH6_ABaWWCTK73cCegU6nkpda_ZCyEKlYe_4bX2mL3f_Fuwov-CQQW0crO2Eg6cM1fWYFULhOg" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover" data-stitch-original-src="84113229b6a9f00a===../../images/avatar_alex.jpg">
+          <span class="hidden md:inline font-body text-label-md text-on-surface">Alex Rivera</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-lg lg:px-2xl py-2xl flex flex-col gap-2xl">
+      <!-- Profile Header Card -->
+      <section class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-lg">
+        <div class="flex items-center gap-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuX9T0_XTY2e4HVFd9E8mQ5sSBT1q0O3ri2ELZ0JC_Bu7DTcBSPti75uWnUtG2VDNmz2cn7R4vXMfbGmH_0wyrEdtxFrNbyoq3FlpBGSpAMTEk5EYGFwonB3aqT0rWMw5AnEtVM3dBTs4loknTMV_8zH0rfZxSQz7OwfitKyH6_ABaWWCTK73cCegU6nkpda_ZCyEKlYe_4bX2mL3f_Fuwov-CQQW0crO2Eg6cM1fWYFULhOg" alt="Alex Rivera" class="w-16 h-16 rounded-full object-cover border border-outline" data-stitch-original-src="84113229b6a9f00a===../../images/avatar_alex.jpg">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Alex Rivera</h1>
+            <p class="font-body text-body-md text-on-surface-secondary">alex.rivera@university.edu • Target Role: <strong class="text-on-surface">Data Analyst</strong></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-md">
+          <div class="px-lg py-sm rounded-md bg-primary-soft text-center">
+            <span class="block text-label-sm text-on-primary-soft">Current Readiness</span>
+            <span class="font-headline text-headline-lg text-on-primary-soft tabular-nums">64%</span>
+          </div>
+          <a href="../resume-builder/AIResumeBuilder.html" class="px-lg py-md rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Edit Resume</a>
+        </div>
+      </section>
+
+      <!-- Metrics Bento Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+        <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm">
+          <span class="text-label-md text-on-surface-secondary">Completed Courses</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums mt-xs">1</p>
+          <span class="text-body-sm text-on-success-soft">3 in progress</span>
+        </article>
+        <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm">
+          <span class="text-label-md text-on-surface-secondary">Verified Certificates</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums mt-xs">1</p>
+          <span class="text-body-sm text-on-surface-secondary">Python Foundations</span>
+        </article>
+        <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm">
+          <span class="text-label-md text-on-surface-secondary">Completed Projects</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums mt-xs">1</p>
+          <span class="text-body-sm text-primary">1 active (40%)</span>
+        </article>
+        <article class="bg-surface-card border border-outline rounded-lg p-xl shadow-sm">
+          <span class="text-label-md text-on-surface-secondary">Verified Skills</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums mt-xs">8</p>
+          <span class="text-body-sm text-on-secondary-soft">+4 transferable</span>
+        </article>
+      </section>
+
+      <!-- Timeline & Verified Skills -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+        <article class="lg:col-span-7 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+          <h2 class="font-headline text-headline-md text-on-surface">Career Improvement Timeline</h2>
+          <div class="flex flex-col gap-md">
+            <div class="p-md rounded-md bg-surface border border-outline flex items-center justify-between">
+              <div>
+                <p class="text-label-lg text-on-surface">Started SQL Sales Analysis Dashboard</p>
+                <p class="text-body-sm text-on-surface-secondary">Completed 2 of 5 milestones (40%)</p>
+              </div>
+              <span class="text-label-sm text-primary">Today</span>
+            </div>
+            <div class="p-md rounded-md bg-surface border border-outline flex items-center justify-between">
+              <div>
+                <p class="text-label-lg text-on-surface">Analyzed Resume vs Data Analyst Role</p>
+                <p class="text-body-sm text-on-surface-secondary">Baseline readiness: 64% (Projected: 92%)</p>
+              </div>
+              <span class="text-label-sm text-on-surface-secondary">Dec 18</span>
+            </div>
+            <div class="p-md rounded-md bg-surface border border-outline flex items-center justify-between">
+              <div>
+                <p class="text-label-lg text-on-surface">Verified Python &amp; Excel Survey Project</p>
+                <p class="text-body-sm text-on-surface-secondary">Added to Verified Skills portfolio</p>
+              </div>
+              <span class="text-label-sm text-on-surface-secondary">Dec 12</span>
+            </div>
+          </div>
+        </article>
+
+        <article id="settings" class="lg:col-span-5 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+          <h2 class="font-headline text-headline-md text-on-surface">Preferences &amp; Settings</h2>
+          <label class="flex items-center justify-between p-md rounded-md bg-surface border border-outline">
+            <span class="text-body-sm text-on-surface">Authentic Reframing Guardrails</span>
+            <input type="checkbox" checked class="rounded text-primary focus:ring-primary">
+          </label>
+          <label class="flex items-center justify-between p-md rounded-md bg-surface border border-outline">
+            <span class="text-body-sm text-on-surface">Weekly Roadmap Reminders</span>
+            <input type="checkbox" checked class="rounded text-primary focus:ring-primary">
+          </label>
+          <a href="../login-onboarding/LoginOnboarding.html" class="text-center px-lg py-sm rounded-md border border-outline text-on-error-soft hover:bg-error-soft text-label-lg">Sign Out</a>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Onboarding — SkillBridge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d37d9df6bca914d6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F7F8FC',
+        'on-surface': '#171923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#171923',
+        'surface-subtle': '#F1F3F9',
+        'on-surface-subtle': '#475467',
+        'on-surface-secondary': '#667085',
+        'on-surface-muted': '#98A2B3',
+        'outline': '#E6E8EF',
+        'outline-strong': '#D0D5DD',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-soft': '#EEF2FF',
+        'on-primary-soft': '#3730A3',
+        'secondary': '#3B82F6',
+        'on-secondary': '#001A42',
+        'secondary-soft': '#EFF6FF',
+        'on-secondary-soft': '#1D4ED8',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-soft': '#ECFDF5',
+        'on-success-soft': '#047857',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-soft': '#FFFBEB',
+        'on-warning-soft': '#B45309',
+        'error': '#EF4444',
+        'on-error': '#3C0909',
+        'error-soft': '#FEF2F2',
+        'on-error-soft': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Minimal Auth Header -->
+  <header class="h-16 bg-surface-card border-b border-outline px-lg lg:px-2xl flex items-center justify-between">
+    <a href="../landing-page/LandingPage.html" class="flex items-center gap-sm">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#EEF2FF"></rect>
+        <path d="M7 21C9.5 14 13 11 16 11C19 11 22.5 14 25 21" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"></path>
+        <circle cx="7" cy="21" r="2.5" fill="#4F46E5"></circle>
+        <circle cx="25" cy="21" r="2.5" fill="#10B981"></circle>
+        <path d="M16 5L17.2 8.2L20.4 9.4L17.2 10.6L16 13.8L14.8 10.6L11.6 9.4L14.8 8.2L16 5Z" fill="#4F46E5"></path>
+      </svg>
+      <span class="font-headline text-headline-sm text-on-surface">SkillBridge AI</span>
+    </a>
+
+    <div role="tablist" aria-label="Authentication or Onboarding view" class="inline-flex items-center gap-xs p-xs rounded-md bg-surface-subtle border border-outline">
+      <button role="tab" id="tabLoginView" aria-selected="true" class="px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md cursor-pointer">Login</button>
+      <button role="tab" id="tabOnboardingView" aria-selected="false" class="px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md cursor-pointer">Onboarding (6 Steps)</button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-lg lg:p-2xl">
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="w-full max-w-md bg-surface-card border border-outline rounded-xl p-2xl shadow-md flex flex-col gap-xl">
+      <div class="flex flex-col items-center text-center gap-sm">
+        <svg width="44" height="44" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#EEF2FF"></rect>
+          <path d="M7 21C9.5 14 13 11 16 11C19 11 22.5 14 25 21" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="7" cy="21" r="2.5" fill="#4F46E5"></circle>
+          <circle cx="25" cy="21" r="2.5" fill="#10B981"></circle>
+          <path d="M16 5L17.2 8.2L20.4 9.4L17.2 10.6L16 13.8L14.8 10.6L11.6 9.4L14.8 8.2L16 5Z" fill="#4F46E5"></path>
+        </svg>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Welcome Back!</h1>
+        <p class="text-body-sm text-on-surface-secondary">Bridge the gap between skills and opportunities.</p>
+      </div>
+
+      <button id="googleAuthBtn" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-surface-card border border-outline hover:bg-surface-subtle text-label-lg text-on-surface cursor-pointer">
+        <span class="w-5 h-5 rounded-full bg-secondary-soft text-on-secondary-soft inline-flex items-center justify-center text-label-sm font-bold">G</span>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="flex items-center gap-md text-label-sm text-on-surface-secondary">
+        <div class="flex-1 h-px bg-outline"></div>
+        <span>OR</span>
+        <div class="flex-1 h-px bg-outline"></div>
+      </div>
+
+      <form id="loginForm" class="flex flex-col gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="text-label-md text-on-surface">Email</span>
+          <input id="loginEmail" type="email" value="alex.rivera@university.edu" required class="w-full rounded-md border border-outline bg-surface text-on-surface text-body-md px-md py-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="text-label-md text-on-surface">Password</span>
+          <input id="loginPassword" type="password" value="••••••••••••" required class="w-full rounded-md border border-outline bg-surface text-on-surface text-body-md px-md py-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </label>
+
+        <div id="loginError" hidden class="p-sm rounded-md bg-error-soft text-on-error-soft text-body-sm">Please enter a valid email and password (min 6 characters).</div>
+
+        <div class="flex items-center justify-between text-label-md">
+          <a href="#forgot" class="text-primary hover:underline">Forgot Password?</a>
+          <button id="switchToOnboardingLink" type="button" class="text-on-surface-secondary hover:text-on-surface">Create Account</button>
+        </div>
+
+        <button type="submit" class="w-full px-lg py-md rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg cursor-pointer">Login with SkillBridge</button>
+      </form>
+    </section>
+
+    <!-- ONBOARDING VIEW (6 STEPS) -->
+    <section id="onboardingView" hidden class="w-full max-w-2xl bg-surface-card border border-outline rounded-xl p-2xl shadow-md flex flex-col gap-xl">
+      <div class="flex items-center justify-between gap-md">
+        <span id="stepCounter" class="font-mono text-mono-sm text-primary">STEP 1 OF 6</span>
+        <div class="flex-1 h-2 rounded-full bg-surface-subtle overflow-hidden">
+          <div id="stepBar" class="h-full bg-primary rounded-full transition-all" style="width: 16.6%"></div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="1">
+        <h2 class="font-headline text-headline-lg text-on-surface">Welcome to SkillBridge AI</h2>
+        <p class="text-body-lg text-on-surface-secondary">In 6 quick steps, we&#39;ll benchmark your resume against your target role and generate a personalized free learning roadmap.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="2" hidden>
+        <h2 class="font-headline text-headline-lg text-on-surface">Choose Your Career Goal</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <button type="button" class="goal-opt p-lg rounded-lg border-2 border-primary bg-primary-soft text-left text-label-lg text-on-primary-soft">Data Analyst</button>
+          <button type="button" class="goal-opt p-lg rounded-lg border border-outline bg-surface text-left text-label-lg text-on-surface">Python Developer</button>
+          <button type="button" class="goal-opt p-lg rounded-lg border border-outline bg-surface text-left text-label-lg text-on-surface">Frontend Developer</button>
+          <button type="button" class="goal-opt p-lg rounded-lg border border-outline bg-surface text-left text-label-lg text-on-surface">AI/ML Engineer</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="3" hidden>
+        <h2 class="font-headline text-headline-lg text-on-surface">Select Your Experience Level</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+          <button type="button" class="p-lg rounded-lg border-2 border-primary bg-primary-soft text-label-lg text-on-primary-soft">Student / Grad</button>
+          <button type="button" class="p-lg rounded-lg border border-outline bg-surface text-label-lg text-on-surface">0–2 Years</button>
+          <button type="button" class="p-lg rounded-lg border border-outline bg-surface text-label-lg text-on-surface">Career Switcher</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="4" hidden>
+        <h2 class="font-headline text-headline-lg text-on-surface">Upload Resume or Skip</h2>
+        <div class="border-2 border-dashed border-outline-strong rounded-lg p-xl text-center bg-surface">
+          <p class="text-label-lg text-on-surface">Alex_Rivera_Resume_2026.pdf</p>
+          <p class="text-body-sm text-on-surface-secondary">PDF, DOCX, or TXT supported</p>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="5" hidden>
+        <h2 class="font-headline text-headline-lg text-on-surface">Add Job Description or Choose Sample Role</h2>
+        <textarea rows="4" class="w-full rounded-md border border-outline bg-surface text-on-surface text-body-sm p-md">Junior Data Analyst — SQL queries, Power BI dashboards, Python &amp; Excel reporting.</textarea>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="onboard-step flex flex-col gap-md" data-step="6" hidden>
+        <h2 class="font-headline text-headline-lg text-on-surface">Ready to Start AI Analysis</h2>
+        <p class="text-body-md text-on-surface-secondary">Everything is set for <strong>Data Analyst</strong>. Click below to open your Resume Analyzer Dashboard.</p>
+      </div>
+
+      <div class="flex items-center justify-between pt-md border-t border-outline">
+        <button id="prevStepBtn" type="button" class="px-lg py-sm rounded-md border border-outline text-label-lg text-on-surface hover:bg-surface-subtle cursor-pointer">Back</button>
+        <button id="nextStepBtn" type="button" class="px-xl py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg cursor-pointer">Next Step</button>
+        <a id="finishOnboardingLink" href="../resume-analyzer/ResumeAnalyzerDashboard.html" hidden class="px-xl py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg">Start AI Analysis</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const tabLogin = document.getElementById('tabLoginView');
+      const tabOnboard = document.getElementById('tabOnboardingView');
+      const loginView = document.getElementById('loginView');
+      const onboardView = document.getElementById('onboardingView');
+
+      function showLogin() {
+        loginView.removeAttribute('hidden');
+        onboardView.setAttribute('hidden', '');
+        tabLogin.className = 'px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md cursor-pointer';
+        tabOnboard.className = 'px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md cursor-pointer';
+      }
+      function showOnboard() {
+        onboardView.removeAttribute('hidden');
+        loginView.setAttribute('hidden', '');
+        tabOnboard.className = 'px-lg py-xs rounded bg-surface-card text-on-surface shadow-sm text-label-md cursor-pointer';
+        tabLogin.className = 'px-lg py-xs rounded text-on-surface-subtle hover:text-on-surface text-label-md cursor-pointer';
+      }
+      tabLogin.addEventListener('click', showLogin);
+      tabOnboard.addEventListener('click', showOnboard);
+      document.getElementById('switchToOnboardingLink').addEventListener('click', showOnboard);
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const pwd = document.getElementById('loginPassword').value;
+        if (pwd.length < 6) {
+          document.getElementById('loginError').removeAttribute('hidden');
+        } else {
+          showOnboard();
+        }
+      });
+
+      document.getElementById('googleAuthBtn').addEventListener('click', showOnboard);
+
+      let step = 1;
+      const steps = document.querySelectorAll('.onboard-step');
+      const counter = document.getElementById('stepCounter');
+      const bar = document.getElementById('stepBar');
+      const nextBtn = document.getElementById('nextStepBtn');
+      const finishLink = document.getElementById('finishOnboardingLink');
+
+      function renderStep() {
+        steps.forEach(function (s) {
+          if (Number(s.getAttribute('data-step')) === step) s.removeAttribute('hidden');
+          else s.setAttribute('hidden', '');
+        });
+        counter.textContent = 'STEP ' + step + ' OF 6';
+        bar.style.width = ((step / 6) * 100) + '%';
+        if (step === 6) {
+          nextBtn.setAttribute('hidden', '');
+          finishLink.removeAttribute('hidden');
+        } else {
+          nextBtn.removeAttribute('hidden');
+          finishLink.setAttribute('hidden', '');
+        }
+      }
+      nextBtn.addEventListener('click', function () { if (step < 6) { step++; renderStep(); } });
+      document.getElementById('prevStepBtn').addEventListener('click', function () { if (step > 1) { step--; renderStep(); } });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "SkillBridge AI",
+  "description": "Bridge the gap between your skills and opportunities with AI resume analysis, four-tier skill gap mapping, free certified learning roadmaps, guided mini-projects, an authentic resume builder, and a grounded AI Career Copilot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
